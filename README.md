@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Рабочий лист: Сокращение дробей — 8 класс</title>
+<title>Рабочий лист: Сокращение дробей и буквенные выражения — 8 класс</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-400-normal.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-700-normal.css">
 <style>
@@ -153,10 +153,7 @@
     font-family: inherit;
     transition: border-color 0.2s;
   }
-  .input-answer:focus {
-    outline: none;
-    border-color: #667eea;
-  }
+  .input-answer:focus { outline: none; border-color: #667eea; }
   .input-hint {
     font-size: 12px;
     color: #718096;
@@ -284,10 +281,7 @@
     font-family: inherit;
     transition: border-color 0.2s;
   }
-  .form-group input:focus {
-    outline: none;
-    border-color: #667eea;
-  }
+  .form-group input:focus { outline: none; border-color: #667eea; }
   .form-error {
     color: #e53e3e;
     font-size: 13px;
@@ -318,7 +312,6 @@
     line-height: 1.6;
   }
   .success-notice strong { display: block; margin-bottom: 6px; }
-  .success-notice a { color: #2f855a; font-weight: 700; }
   .timer {
     display: inline-block;
     background: rgba(255,255,255,0.2);
@@ -339,8 +332,8 @@
 <body>
   <div class="container">
     <div class="header">
-      <h1>🧮 Сокращение дробей</h1>
-      <p>Рабочий лист • Базовый уровень • 8 класс</p>
+      <h1>🧮 Сокращение дробей и буквенные выражения</h1>
+      <p>Рабочий лист • 8 класс</p>
       <div class="timer" id="timer" style="display:none;">⏱ <span id="timerValue">00:00</span></div>
     </div>
     <div class="progress-wrap" id="progressWrap" style="display:none;">
@@ -401,6 +394,26 @@ function reduceFrac(num, den) {
   const g = gcd(Math.abs(num), Math.abs(den));
   return { n: num / g, d: den / g, g };
 }
+function toSup(n) {
+  const supMap = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+  return String(n).split('').map(c => supMap[c] || c).join('');
+}
+// Форматирование линейного выражения ax + b
+function fmtLinear(a, b, v = 'x') {
+  let result = '';
+  if (a !== 0) {
+    const absA = Math.abs(a);
+    const sign = a < 0 ? '−' : '';
+    const coef = absA === 1 ? '' : String(absA);
+    result = sign + coef + v;
+  }
+  if (b !== 0) {
+    if (result === '') result += (b < 0 ? '−' + Math.abs(b) : String(b));
+    else result += ' ' + (b < 0 ? '− ' + Math.abs(b) : '+ ' + b);
+  }
+  if (result === '') result = '0';
+  return result;
+}
 
 // ============ ГЕНЕРАТОР ЗАДАНИЙ ============
 function generateQuestions() {
@@ -409,10 +422,8 @@ function generateQuestions() {
   // ---------- Q1: Сократить числовую дробь ----------
   const g1 = randInt(2, 6);
   const n1 = randInt(2, 8) * g1;
-  const d1 = randInt(2, 8) * g1;
-  let d1fix = d1;
-  while (d1fix === n1) d1fix = randInt(2, 8) * g1;
-  d1 = d1fix;
+  let d1 = randInt(2, 8) * g1;
+  while (d1 === n1) d1 = randInt(2, 8) * g1;
   const r1 = reduceFrac(n1, d1);
   const correct1 = fracText(r1.n, r1.d);
   const wrong1 = [
@@ -431,20 +442,27 @@ function generateQuestions() {
     explanation: `НОД(${n1}, ${d1}) = ${r1.g}. Делим числитель и знаменатель на ${r1.g}: ${n1}÷${r1.g} = ${r1.n}, ${d1}÷${r1.g} = ${r1.d}. Ответ: ${correct1}.`
   });
 
-  // ---------- Q2: Найти НОД двух чисел ----------
-  const a2 = randInt(6, 24);
-  const b2 = randInt(6, 24);
-  const g2 = gcd(a2, b2);
-  const wrong2 = [g2 + 1, g2 - 1 > 0 ? g2 - 1 : g2 + 2, a2 > b2 ? a2 : b2].filter(x => x !== g2 && x > 0);
+  // ---------- Q2: Раскрыть скобки и упростить (буквенное выражение) ----------
+  const a2 = randInt(2, 6);
+  const b2 = randInt(1, 7);
+  const c2 = randInt(1, 5);
+  const xCoef2 = a2;
+  const const2 = a2 * b2 - c2;
+  const correct2 = fmtLinear(xCoef2, const2);
+  const wrong2 = [
+    fmtLinear(xCoef2, const2 + 1),
+    fmtLinear(xCoef2 + 1, const2),
+    fmtLinear(xCoef2, a2 * b2 + c2)
+  ].filter(x => x !== correct2);
   questions.push({
     type: 'choice',
-    topic: 'НОД',
-    text: `Найди наибольший общий делитель (НОД) чисел ${a2} и ${b2}:`,
-    expressionHTML: `НОД(${a2}, ${b2}) = ?`,
-    expressionText: `НОД(${a2}, ${b2})`,
-    options: uniqueOptions(String(g2), wrong2.map(String), 3),
-    correct: String(g2),
-    explanation: `Разложим: ${a2} = ${g2} × ${a2/g2}, ${b2} = ${g2} × ${b2/g2}. НОД(${a2}, ${b2}) = ${g2}.`
+    topic: 'Буквенное выражение',
+    text: 'Раскрой скобки и упрости выражение:',
+    expressionHTML: `${a2}(x + ${b2}) − ${c2}`,
+    expressionText: `${a2}(x+${b2})−${c2}`,
+    options: uniqueOptions(correct2, wrong2, 3),
+    correct: correct2,
+    explanation: `Раскрываем: ${a2}·x + ${a2}·${b2} − ${c2} = ${a2}x + ${a2*b2} − ${c2} = ${correct2}.`
   });
 
   // ---------- Q3: Сократить дробь с переменной ----------
@@ -470,40 +488,48 @@ function generateQuestions() {
     explanation: `Сокращаем числитель и знаменатель на ${g3}a: ${coefN3}a ÷ ${g3}a = ${rN3}, ${coefD3}a ÷ ${g3}a = ${rD3}. Ответ: ${correct3}.`
   });
 
-  // ---------- Q4: Сократить дробь (input) ----------
-  const n4 = randInt(4, 20) * 2;
-  const d4 = randInt(4, 20) * 2;
-  let d4fix = d4;
-  while (d4fix === n4) d4fix = randInt(4, 20) * 2;
-  const r4 = reduceFrac(n4, d4fix);
+  // ---------- Q4: Привести подобные слагаемые с дробными коэффициентами ----------
+  // (a/b)x + (c/b)x = ((a+c)/b)x
+  const b4 = randInt(2, 5);
+  const a4 = randInt(1, 7);
+  const c4 = randInt(1, 7);
+  const sumAC4 = a4 + c4;
+  const g4 = gcd(sumAC4, b4);
+  const correct4 = (sumAC4 / g4) === 1 && b4 / g4 === 1 ? 'x' :
+                   b4 / g4 === 1 ? `${sumAC4 / g4}x` :
+                   fracText(`${sumAC4 / g4}x`, `${b4 / g4}`);
+  const wrong4 = [
+    fracText(`${sumAC4}x`, `${b4}`),
+    fracText(`${a4}x`, `${b4 * 2}`),
+    fracText(`${sumAC4 + 1}x`, `${b4}`)
+  ].filter(x => x !== correct4);
   questions.push({
-    type: 'input',
-    topic: 'Числовая дробь',
-    text: 'Сократи дробь. Запиши ответ в виде несократимой дроби (например, 2/3):',
-    expressionHTML: fracHTML(n4, d4fix),
-    expressionText: `${n4}/${d4fix}`,
-    hint: 'Раздели числитель и знаменатель на их НОД.',
-    correct: fracText(r4.n, r4.d),
-    explanation: `НОД(${n4}, ${d4fix}) = ${r4.g}. Делим: ${n4}÷${r4.g} = ${r4.n}, ${d4fix}÷${r4.g} = ${r4.d}. Ответ: ${r4.n}/${r4.d}.`
+    type: 'choice',
+    topic: 'Подобные слагаемые',
+    text: 'Приведи подобные слагаемые:',
+    expressionHTML: `${fracText(a4, b4)}x + ${fracText(c4, b4)}x`,
+    expressionText: `(${a4}/${b4})x + (${c4}/${b4})x`,
+    options: uniqueOptions(correct4, wrong4, 3),
+    correct: correct4,
+    explanation: `Складываем коэффициенты: ${a4}/${b4} + ${c4}/${b4} = ${sumAC4}/${b4}${g4 > 1 ? ' = ' + (sumAC4/g4) + '/' + (b4/g4) : ''}. Ответ: ${correct4}.`
   });
 
-  // ---------- Q5: На что можно сократить дробь ----------
+  // ---------- Q5: На какое число можно сократить дробь ----------
   const g5 = randInt(2, 8);
   const n5 = randInt(2, 6) * g5;
-  const d5 = randInt(2, 6) * g5;
-  let d5fix = d5;
-  while (d5fix === n5) d5fix = randInt(2, 6) * g5;
+  let d5 = randInt(2, 6) * g5;
+  while (d5 === n5) d5 = randInt(2, 6) * g5;
   const correct5 = String(g5);
-  const wrong5 = [String(g5 + 1), String(g5 - 1 > 0 ? g5 - 1 : 2), String(n5 > d5fix ? n5 : d5fix)].filter(x => x !== correct5);
+  const wrong5 = [String(g5 + 1), String(g5 - 1 > 0 ? g5 - 1 : 2), String(n5 > d5 ? n5 : d5)].filter(x => x !== correct5);
   questions.push({
     type: 'choice',
     topic: 'Число для сокращения',
-    text: `На какое наибольшее число можно сократить дробь ${n5}/${d5fix}?`,
-    expressionHTML: fracHTML(n5, d5fix),
-    expressionText: `${n5}/${d5fix}`,
+    text: `На какое наибольшее число можно сократить дробь ${n5}/${d5}?`,
+    expressionHTML: fracHTML(n5, d5),
+    expressionText: `${n5}/${d5}`,
     options: uniqueOptions(correct5, wrong5, 3),
     correct: correct5,
-    explanation: `НОД(${n5}, ${d5fix}) = ${g5}. Значит, дробь можно сократить на ${g5}.`
+    explanation: `НОД(${n5}, ${d5}) = ${g5}. Значит, дробь можно сократить на ${g5}.`
   });
 
   // ---------- Q6: Сократить дробь со степенью ----------
@@ -539,21 +565,27 @@ function generateQuestions() {
     explanation: `Сокращаем коэффициенты на ${g6}: ${coefN6}÷${g6}=${rN6}, ${coefD6}÷${g6}=${rD6}. Сокращаем a: a${toSup(powN6)} ÷ a${toSup(powD6)} = a${toSup(powDiff)}. Ответ: ${correct6}.`
   });
 
-  // ---------- Q7: Сократить дробь с выражением в скобках ----------
-  const k7 = randInt(2, 5);
-  const coef7 = randInt(2, 6);
-  const r7 = k7 * coef7;
-  const correct7 = String(coef7);
-  const wrong7 = [String(coef7 + 1), String(coef7 - 1 > 0 ? coef7 - 1 : 2), String(k7)].filter(x => x !== correct7);
+  // ---------- Q7: Вынести общий множитель за скобки (буквенное выражение) ----------
+  const k7 = randInt(2, 6);
+  const a7 = randInt(2, 7);
+  const b7 = randInt(2, 7);
+  const ka7 = k7 * a7;
+  const kb7 = k7 * b7;
+  const correct7 = `${k7}(${a7}x + ${b7})`;
+  const wrong7 = [
+    `${a7}(${k7}x + ${b7})`,
+    `${k7}(${ka7}x + ${kb7})`,
+    `${k7}(${a7}x − ${b7})`
+  ].filter(x => x !== correct7);
   questions.push({
     type: 'choice',
-    topic: 'Выражение в скобках',
-    text: 'Сократи дробь:',
-    expressionHTML: fracHTML(`${r7}(x + 2)`, `${k7}(x + 2)`),
-    expressionText: `${r7}(x+2) / ${k7}(x+2)`,
+    topic: 'Вынесение множителя',
+    text: 'Вынеси общий множитель за скобки:',
+    expressionHTML: `${ka7}x + ${kb7}`,
+    expressionText: `${ka7}x+${kb7}`,
     options: uniqueOptions(correct7, wrong7, 3),
     correct: correct7,
-    explanation: `Сокращаем на (x+2) и на ${k7}: ${r7}÷${k7} = ${coef7}. Ответ: ${coef7}.`
+    explanation: `Общий множитель — ${k7}. Делим: ${ka7}x ÷ ${k7} = ${a7}x, ${kb7} ÷ ${k7} = ${b7}. Ответ: ${correct7}.`
   });
 
   // ---------- Q8: Выбрать несократимую дробь ----------
@@ -583,25 +615,31 @@ function generateQuestions() {
     explanation: `Несократимая дробь — та, у которой НОД числителя и знаменателя равен 1. НОД(${unsN}, ${unsD}) = 1, значит ${correctFrac} — несократимая.`
   });
 
-  // ---------- Q9: Сократить и вычислить ----------
-  const n9 = randInt(3, 8);
-  const g9 = randInt(2, 4);
-  const d9 = n9 * g9;
-  const xVal9 = randInt(2, 6);
-  const ans9 = xVal9 / g9;
-  const ansStr9 = Number.isInteger(ans9) ? String(ans9) : fracText(xVal9, g9);
+  // ---------- Q9: Упростить буквенное выражение с двумя переменными ----------
+  const a9 = randInt(3, 8);
+  const b9 = randInt(2, a9 - 1);
+  const c9 = randInt(1, 5);
+  const d9 = randInt(1, 5);
+  const xCoef9 = a9 - b9;
+  const const9 = -a9 * c9 + b9 * d9;
+  const correct9 = fmtLinear(xCoef9, const9);
+  const wrong9 = [
+    fmtLinear(xCoef9, -const9),
+    fmtLinear(xCoef9 + 1, const9),
+    fmtLinear(a9 + b9, const9)
+  ].filter(x => x !== correct9);
   questions.push({
-    type: 'input',
-    topic: 'Вычисление',
-    text: `Сократи дробь и найди её значение при x = ${xVal9}. Запиши ответ как число или дробь:`,
-    expressionHTML: fracHTML(`${n9}x`, `${d9}`),
-    expressionText: `${n9}x/${d9} при x=${xVal9}`,
-    hint: 'Сначала сократи дробь, потом подставь значение x.',
-    correct: ansStr9,
-    explanation: `Сокращаем на ${n9}: ${n9}x/${d9} = x/${d9/n9} = x/${g9}. При x = ${xVal9}: ${xVal9}/${g9} = ${ansStr9}.`
+    type: 'choice',
+    topic: 'Буквенное выражение',
+    text: 'Раскрой скобки и приведи подобные:',
+    expressionHTML: `${a9}(x − ${c9}) − ${b9}(x − ${d9})`,
+    expressionText: `${a9}(x−${c9})−${b9}(x−${d9})`,
+    options: uniqueOptions(correct9, wrong9, 3),
+    correct: correct9,
+    explanation: `Раскрываем: ${a9}x − ${a9*c9} − ${b9}x + ${b9*d9}. Приводим: (${a9}−${b9})x + (−${a9*c9}+${b9*d9}) = ${correct9}.`
   });
 
-  // ---------- Q10: Сократить дробь с тремя слагаемыми ----------
+  // ---------- Q10: Сократить дробь с многочленом ----------
   const k10 = randInt(2, 5);
   const a10 = randInt(1, 4);
   const b10 = randInt(1, 4);
@@ -624,11 +662,6 @@ function generateQuestions() {
   });
 
   return questions;
-}
-
-function toSup(n) {
-  const supMap = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
-  return String(n).split('').map(c => supMap[c] || c).join('');
 }
 
 // ============ СОСТОЯНИЕ ============
@@ -672,7 +705,7 @@ function showRegistration() {
         <button class="btn btn-primary" id="startBtn">Начать работу →</button>
       </div>
       <div class="notice">
-        ⚠️ После завершения файл со статистикой будет <strong>автоматически сформирован и скачан</strong>. Имя файла — твоя фамилия и имя. Тебе останется загрузить его в общую папку Облака Mail.ru.
+        ⚠️ После завершения файл со статистикой будет <strong>автоматически сформирован и скачан</strong> на твоё устройство. Имя файла — твоя фамилия и имя.
       </div>
     </div>
   `;
@@ -849,7 +882,7 @@ function buildFileContent() {
 
   let c = `========================================\n`;
   c += `  РАБОЧИЙ ЛИСТ — СТАТИСТИКА\n`;
-  c += `  Тема: Сокращение дробей (базовый уровень)\n`;
+  c += `  Тема: Сокращение дробей и буквенные выражения\n`;
   c += `  Класс: 8\n`;
   c += `========================================\n\n`;
   c += `УЧЕНИК\n`;
@@ -909,11 +942,11 @@ function showResult() {
 
   const percent = (score / questions.length) * 100;
   let emoji, title, message;
-  if (percent === 100) { emoji = '🏆'; title = 'Превосходно!'; message = 'Все ответы верные! Ты отлично умеешь сокращать дроби.'; }
-  else if (percent >= 80) { emoji = '🎉'; title = 'Отличный результат!'; message = 'Ты хорошо владеешь темой. Ещё чуть-чуть — и будет идеально!'; }
-  else if (percent >= 60) { emoji = '👍'; title = 'Хороший результат'; message = 'Базовые навыки усвоены. Повтори правила сокращения дробей.'; }
-  else if (percent >= 40) { emoji = '📚'; title = 'Нужно подтянуть'; message = 'Рекомендуем повторить правило: дробь сокращают на НОД числителя и знаменателя.'; }
-  else { emoji = '💪'; title = 'Не сдавайся!'; message = 'Перечитай теорию о сокращении дробей и попробуй ещё раз.'; }
+  if (percent === 100) { emoji = '🏆'; title = 'Превосходно!'; message = 'Все ответы верные! Ты отлично владеешь темой.'; }
+  else if (percent >= 80) { emoji = '🎉'; title = 'Отличный результат!'; message = 'Ты хорошо понимаешь тему. Ещё чуть-чуть — и будет идеально!'; }
+  else if (percent >= 60) { emoji = '👍'; title = 'Хороший результат'; message = 'Базовые навыки усвоены. Повтори правила преобразования выражений.'; }
+  else if (percent >= 40) { emoji = '📚'; title = 'Нужно подтянуть'; message = 'Рекомендуем повторить правила раскрытия скобок и сокращения дробей.'; }
+  else { emoji = '💪'; title = 'Не сдавайся!'; message = 'Перечитай теорию и попробуй ещё раз.'; }
 
   let details = answers.map((a, i) => `
     <div class="result-item">
@@ -937,11 +970,8 @@ function showResult() {
       <div class="result-details">${details}</div>
       <div class="success-notice">
         <strong>✅ Файл со статистикой автоматически сформирован и скачан!</strong>
-        Имя файла: <strong>${fileName}</strong><br><br>
-        📌 <strong>Загрузи файл в общую папку Облака Mail.ru:</strong><br>
-        1. Открой <a href="https://cloud.mail.ru/public/i5Pb/rSJ6bCG6b" target="_blank">общую папку в Облаке Mail.ru</a><br>
-        2. Нажми кнопку «Загрузить» и выбери скачанный файл <strong>${fileName}</strong><br>
-        3. Файл будет сохранён в общей папке.
+        Имя файла: <strong>${fileName}</strong><br>
+        Файл сохранён в папку «Загрузки» на твоём устройстве.
       </div>
       <div class="btn-row" style="justify-content:center;">
         <button class="btn btn-success" id="downloadAgainBtn">📥 Скачать файл ещё раз</button>
