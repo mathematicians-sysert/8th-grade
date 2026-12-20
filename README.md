@@ -168,10 +168,9 @@
   .feedback .formula {
     display: inline-block;
     background: rgba(255,255,255,0.6);
-    padding: 4px 10px;
+    padding: 6px 12px;
     border-radius: 6px;
     font-family: 'Cambria Math', 'Times New Roman', serif;
-    font-style: italic;
     margin: 4px 0;
   }
   .result { text-align: center; animation: fadeIn 0.5s; }
@@ -322,13 +321,19 @@ function formatDateTime(d) {
   const pad = n => n.toString().padStart(2, '0');
   return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
+function fracHTML(num, den) {
+  return `<span class="fraction"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+}
+function fracText(num, den) {
+  return `${num}/${den}`;
+}
 
 // ============ ГЕНЕРАТОР ЗАДАЧ ============
 function generateQuestions() {
   const questions = [];
 
   // ---------- Q1: Площадь треугольника ----------
-  const a1 = randInt(4, 20) * 2; // основание — чётное, чтобы S было целым
+  const a1 = randInt(4, 20) * 2;
   const h1 = randInt(3, 15);
   const S1 = (a1 * h1) / 2;
   questions.push({
@@ -336,7 +341,8 @@ function generateQuestions() {
     text: `Основание треугольника равно ${a1} см, а высота, проведённая к этому основанию, — ${h1} см.`,
     task: `Найди площадь треугольника (в см²).`,
     correct: String(S1),
-    formula: `S = ½ · a · h = ½ · ${a1} · ${h1} = ${S1}`,
+    formulaHTML: `S = ${fracHTML('1', '2')} · a · h = ${fracHTML('1', '2')} · ${a1} · ${h1} = ${S1}`,
+    formulaText: `S = ½·a·h = ½·${a1}·${h1} = ${S1}`,
     explanation: `Площадь треугольника: S = ½ · a · h = ½ · ${a1} · ${h1} = ${S1} см².`
   });
 
@@ -349,17 +355,15 @@ function generateQuestions() {
     text: `Сторона параллелограмма равна ${a2} см, а высота, проведённая к этой стороне, — ${h2} см.`,
     task: `Найди площадь параллелограмма (в см²).`,
     correct: String(S2),
-    formula: `S = a · h = ${a2} · ${h2} = ${S2}`,
+    formulaHTML: `S = a · h = ${a2} · ${h2} = ${S2}`,
+    formulaText: `S = a·h = ${a2}·${h2} = ${S2}`,
     explanation: `Площадь параллелограмма: S = a · h = ${a2} · ${h2} = ${S2} см².`
   });
 
   // ---------- Q3: Площадь трапеции ----------
   const a3 = randInt(6, 16);
-  const b3 = randInt(4, 14);
-  let b3fix = b3;
-  while (b3fix === a3) b3fix = randInt(4, 14);
-  b3 = b3fix;
-  // Чтобы S было целым, (a+b)·h должно быть чётным
+  let b3 = randInt(4, 14);
+  while (b3 === a3) b3 = randInt(4, 14);
   let h3 = randInt(3, 12);
   if ((a3 + b3) * h3 % 2 !== 0) h3 = h3 * 2;
   const S3 = ((a3 + b3) * h3) / 2;
@@ -368,8 +372,9 @@ function generateQuestions() {
     text: `Основания трапеции равны ${a3} см и ${b3} см, а высота — ${h3} см.`,
     task: `Найди площадь трапеции (в см²).`,
     correct: String(S3),
-    formula: `S = ½ · (a + b) · h = ½ · (${a3} + ${b3}) · ${h3} = ${S3}`,
-    explanation: `Площадь трапеции: S = ½ · (a + b) · h = ½ · (${a3} + ${b3}) · ${h3} = ½ · ${a3 + b3} · ${h3} = ${S3} см².`
+    formulaHTML: `S = ${fracHTML('1', '2')} · (a + b) · h = ${fracHTML('1', '2')} · (${a3} + ${b3}) · ${h3} = ${S3}`,
+    formulaText: `S = ½·(a+b)·h = ½·(${a3}+${b3})·${h3} = ${S3}`,
+    explanation: `Площадь трапеции: S = ½ · (a + b) · h = ½ · (${a3} + ${b3}) · ${h3} = ½ · ${a3+b3} · ${h3} = ${S3} см².`
   });
 
   // ---------- Q4: Периметр параллелограмма ----------
@@ -381,81 +386,73 @@ function generateQuestions() {
     text: `Стороны параллелограмма равны ${a4} см и ${b4} см.`,
     task: `Найди периметр параллелограмма (в см).`,
     correct: String(P4),
-    formula: `P = 2(a + b) = 2(${a4} + ${b4}) = ${P4}`,
+    formulaHTML: `P = 2(a + b) = 2(${a4} + ${b4}) = ${P4}`,
+    formulaText: `P = 2(a+b) = 2(${a4}+${b4}) = ${P4}`,
     explanation: `Периметр параллелограмма: P = 2(a + b) = 2(${a4} + ${b4}) = 2 · ${a4 + b4} = ${P4} см.`
   });
 
   // ---------- Q5: Средняя линия треугольника ----------
-  const side5 = randInt(8, 30) * 2; // чётное, чтобы m было целым
+  const side5 = randInt(8, 30) * 2;
   const m5 = side5 / 2;
   questions.push({
     topic: 'Средняя линия △',
     text: `Сторона треугольника равна ${side5} см.`,
     task: `Найди среднюю линию треугольника, параллельную этой стороне (в см).`,
     correct: String(m5),
-    formula: `m = a / 2 = ${side5} / 2 = ${m5}`,
+    formulaHTML: `m = ${fracHTML('a', '2')} = ${fracHTML(side5, '2')} = ${m5}`,
+    formulaText: `m = a/2 = ${side5}/2 = ${m5}`,
     explanation: `Средняя линия треугольника равна половине стороны, которой она параллельна: m = ${side5} / 2 = ${m5} см.`
   });
 
   // ---------- Q6: Средняя линия трапеции ----------
   const a6 = randInt(6, 20);
-  const b6 = randInt(6, 20);
-  let b6fix = b6;
-  while ((a6 + b6fix) % 2 !== 0) b6fix = randInt(6, 20);
-  b6 = b6fix;
+  let b6 = randInt(6, 20);
+  while ((a6 + b6) % 2 !== 0) b6 = randInt(6, 20);
   const m6 = (a6 + b6) / 2;
   questions.push({
     topic: 'Средняя линия трапеции',
     text: `Основания трапеции равны ${a6} см и ${b6} см.`,
     task: `Найди среднюю линию трапеции (в см).`,
     correct: String(m6),
-    formula: `m = (a + b) / 2 = (${a6} + ${b6}) / 2 = ${m6}`,
+    formulaHTML: `m = ${fracHTML('a + b', '2')} = ${fracHTML(`${a6} + ${b6}`, '2')} = ${m6}`,
+    formulaText: `m = (a+b)/2 = (${a6}+${b6})/2 = ${m6}`,
     explanation: `Средняя линия трапеции равна полусумме оснований: m = (${a6} + ${b6}) / 2 = ${m6} см.`
   });
 
-  // ---------- Q7: Сторона треугольника через площадь ----------
-  const S7 = randInt(10, 60) * 2; // чётное
-  const h7 = randInt(4, 12);
-  // S = 1/2 · a · h → a = 2S / h
-  // Подбираем чтобы a было целым: 2S делится на h
-  let a7 = (2 * S7) / h7;
-  let S7f = S7, h7f = h7, a7f = a7;
-  if (!Number.isInteger(a7f)) {
-    // Подбираем другие значения
-    h7f = randInt(2, 8);
-    a7f = randInt(6, 20);
-    S7f = (a7f * h7f) / 2;
-    if (!Number.isInteger(S7f)) {
-      a7f = 12; h7f = 5; S7f = 30;
-    }
+  // ---------- Q7: Основание треугольника по площади и высоте ----------
+  let h7 = randInt(2, 8);
+  let a7 = randInt(6, 20);
+  let S7 = (a7 * h7) / 2;
+  if (!Number.isInteger(S7)) {
+    h7 = 4; a7 = 12; S7 = 24;
   }
   questions.push({
     topic: 'Площадь △ (обратная)',
-    text: `Площадь треугольника равна ${S7f} см², а высота, проведённая к основанию, — ${h7f} см.`,
+    text: `Площадь треугольника равна ${S7} см², а высота, проведённая к основанию, — ${h7} см.`,
     task: `Найди длину основания треугольника (в см).`,
-    correct: String(a7f),
-    formula: `a = 2S / h = 2 · ${S7f} / ${h7f} = ${a7f}`,
-    explanation: `Из формулы S = ½ · a · h выражаем a: a = 2S / h = 2 · ${S7f} / ${h7f} = ${a7f} см.`
+    correct: String(a7),
+    formulaHTML: `a = ${fracHTML('2S', 'h')} = ${fracHTML(`2 · ${S7}`, h7)} = ${a7}`,
+    formulaText: `a = 2S/h = (2·${S7})/${h7} = ${a7}`,
+    explanation: `Из формулы S = ½ · a · h выражаем a: a = 2S / h = 2 · ${S7} / ${h7} = ${a7} см.`
   });
 
-  // ---------- Q8: Высота параллелограмма через площадь ----------
+  // ---------- Q8: Высота параллелограмма по площади и стороне ----------
   const a8 = randInt(5, 15);
-  const S8 = a8 * randInt(3, 12);
-  const h8 = S8 / a8;
+  const h8 = randInt(3, 12);
+  const S8 = a8 * h8;
   questions.push({
     topic: 'Площадь ∥-грамма (обратная)',
     text: `Площадь параллелограмма равна ${S8} см², а сторона, к которой проведена высота, — ${a8} см.`,
     task: `Найди высоту параллелограмма (в см).`,
     correct: String(h8),
-    formula: `h = S / a = ${S8} / ${a8} = ${h8}`,
+    formulaHTML: `h = ${fracHTML('S', 'a')} = ${fracHTML(S8, a8)} = ${h8}`,
+    formulaText: `h = S/a = ${S8}/${a8} = ${h8}`,
     explanation: `Из формулы S = a · h выражаем h: h = S / a = ${S8} / ${a8} = ${h8} см.`
   });
 
-  // ---------- Q9: Периметр трапеции (равнобедренной) ----------
+  // ---------- Q9: Периметр равнобедренной трапеции ----------
   const a9 = randInt(10, 20);
   const b9 = randInt(4, a9 - 2);
-  // Боковая сторона: (a - b)/2 — для прямоугольной проекции
-  // Но для периметра равнобедренной трапеции: P = a + b + 2c
   const c9 = randInt(5, 12);
   const P9 = a9 + b9 + 2 * c9;
   questions.push({
@@ -463,11 +460,12 @@ function generateQuestions() {
     text: `В равнобедренной трапеции основания равны ${a9} см и ${b9} см, а боковая сторона — ${c9} см.`,
     task: `Найди периметр трапеции (в см).`,
     correct: String(P9),
-    formula: `P = a + b + 2c = ${a9} + ${b9} + 2 · ${c9} = ${P9}`,
+    formulaHTML: `P = a + b + 2c = ${a9} + ${b9} + 2 · ${c9} = ${P9}`,
+    formulaText: `P = a+b+2c = ${a9}+${b9}+2·${c9} = ${P9}`,
     explanation: `Периметр равнобедренной трапеции: P = a + b + 2c = ${a9} + ${b9} + 2 · ${c9} = ${P9} см.`
   });
 
-  // ---------- Q10: Площадь через среднюю линию трапеции ----------
+  // ---------- Q10: Площадь трапеции через среднюю линию ----------
   const m10 = randInt(6, 18);
   const h10 = randInt(3, 12);
   const S10 = m10 * h10;
@@ -476,7 +474,8 @@ function generateQuestions() {
     text: `Средняя линия трапеции равна ${m10} см, а высота — ${h10} см.`,
     task: `Найди площадь трапеции (в см²).`,
     correct: String(S10),
-    formula: `S = m · h = ${m10} · ${h10} = ${S10}`,
+    formulaHTML: `S = m · h = ${m10} · ${h10} = ${S10}`,
+    formulaText: `S = m·h = ${m10}·${h10} = ${S10}`,
     explanation: `Площадь трапеции через среднюю линию: S = m · h = ${m10} · ${h10} = ${S10} см².`
   });
 
@@ -625,14 +624,14 @@ function checkAnswer() {
     correctAnswer: q.correct,
     question: `${q.text} ${q.task}`,
     topic: q.topic,
-    formula: q.formula
+    formula: q.formulaText
   });
 
   const feedback = document.getElementById('feedback');
   feedback.className = 'feedback ' + (isCorrect ? 'correct' : 'wrong');
   feedback.innerHTML = `<strong>${isCorrect ? '✅ Верно!' : '❌ Неверно'}</strong>
     ${!isCorrect ? `Твой ответ: ${userAnswer}. Правильный ответ: <strong>${q.correct}</strong>.<br>` : ''}
-    <div class="formula">${q.formula}</div><br>
+    <div class="formula">${q.formulaHTML}</div><br>
     ${q.explanation}`;
 
   const btnRow = document.querySelector('.btn-row');
