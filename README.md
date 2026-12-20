@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Рабочий лист: Сокращение дробей и буквенные выражения — 8 класс</title>
+<title>Рабочий лист: Площадь, периметр, средняя линия — 8 класс</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-400-normal.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-700-normal.css">
 <style>
@@ -83,65 +83,19 @@
   }
   .q-text {
     font-size: 17px;
-    line-height: 1.5;
-    margin-bottom: 10px;
-    font-weight: 600;
+    line-height: 1.6;
+    margin-bottom: 14px;
+    font-weight: 500;
+    color: #2d3748;
   }
-  .q-expression {
+  .q-task {
     background: #f7fafc;
     border-left: 4px solid #667eea;
-    padding: 18px 22px;
+    padding: 14px 18px;
     border-radius: 8px;
-    font-size: 22px;
-    font-family: 'Cambria Math', 'Times New Roman', serif;
-    font-style: italic;
+    font-size: 15px;
     margin: 12px 0 18px;
     color: #2d3748;
-    letter-spacing: 1px;
-    text-align: center;
-  }
-  .fraction {
-    display: inline-block;
-    vertical-align: middle;
-    text-align: center;
-    margin: 0 4px;
-  }
-  .fraction .num {
-    display: block;
-    border-bottom: 2px solid #2d3748;
-    padding: 0 6px 3px;
-  }
-  .fraction .den {
-    display: block;
-    padding: 3px 6px 0;
-  }
-  .q-hint {
-    font-size: 13px;
-    color: #718096;
-    margin-bottom: 16px;
-    font-style: italic;
-  }
-  .options { display: flex; flex-direction: column; gap: 10px; }
-  .option {
-    background: #f7fafc;
-    border: 2px solid #e2e8f0;
-    padding: 14px 18px;
-    border-radius: 12px;
-    cursor: pointer;
-    transition: all 0.2s;
-    font-size: 17px;
-    text-align: left;
-    font-family: 'Cambria Math', 'Times New Roman', serif;
-    font-style: italic;
-  }
-  .option:hover {
-    border-color: #667eea;
-    background: #edf2ff;
-    transform: translateX(4px);
-  }
-  .option.selected {
-    border-color: #667eea;
-    background: #edf2ff;
     font-weight: 600;
   }
   .input-answer {
@@ -197,7 +151,7 @@
     padding: 16px 20px;
     border-radius: 12px;
     font-size: 14px;
-    line-height: 1.5;
+    line-height: 1.6;
     animation: fadeIn 0.3s;
   }
   .feedback.correct {
@@ -211,6 +165,15 @@
     border-left: 4px solid #e53e3e;
   }
   .feedback strong { display: block; margin-bottom: 6px; font-size: 15px; }
+  .feedback .formula {
+    display: inline-block;
+    background: rgba(255,255,255,0.6);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-family: 'Cambria Math', 'Times New Roman', serif;
+    font-style: italic;
+    margin: 4px 0;
+  }
   .result { text-align: center; animation: fadeIn 0.5s; }
   .result-emoji { font-size: 72px; margin-bottom: 10px; }
   .result-title {
@@ -325,20 +288,19 @@
     .header, .content, .progress-wrap { padding-left: 20px; padding-right: 20px; }
     .header h1 { font-size: 20px; }
     .q-text { font-size: 16px; }
-    .q-expression { font-size: 19px; }
   }
 </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
-      <h1>🧮 Сокращение дробей и буквенные выражения</h1>
-      <p>Рабочий лист • 8 класс</p>
+      <h1>📐 Площадь, периметр и средняя линия</h1>
+      <p>Рабочий лист • 8 класс • 10 задач базового уровня</p>
       <div class="timer" id="timer" style="display:none;">⏱ <span id="timerValue">00:00</span></div>
     </div>
     <div class="progress-wrap" id="progressWrap" style="display:none;">
       <div class="progress-info">
-        <span id="progressText">Задание 1 из 10</span>
+        <span id="progressText">Задача 1 из 10</span>
         <span id="scoreText">Баллы: 0</span>
       </div>
       <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
@@ -351,30 +313,6 @@
 function randInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
-function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-function uniqueOptions(correct, wrongPool, count = 3) {
-  const set = new Set([String(correct)]);
-  const shuffled = shuffle(wrongPool);
-  for (const w of shuffled) {
-    if (set.size >= count + 1) break;
-    if (String(w) !== String(correct)) set.add(String(w));
-  }
-  let extra = 1;
-  while (set.size < count + 1) {
-    const cand = `${correct} (${extra})`;
-    if (!set.has(cand)) set.add(cand);
-    extra++;
-  }
-  return shuffle([...set]);
-}
 function formatTime(seconds) {
   const m = Math.floor(seconds / 60).toString().padStart(2, '0');
   const s = (seconds % 60).toString().padStart(2, '0');
@@ -384,281 +322,162 @@ function formatDateTime(d) {
   const pad = n => n.toString().padStart(2, '0');
   return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
-function fracHTML(num, den) {
-  return `<span class="fraction"><span class="num">${num}</span><span class="den">${den}</span></span>`;
-}
-function fracText(num, den) {
-  return `${num}/${den}`;
-}
-function reduceFrac(num, den) {
-  const g = gcd(Math.abs(num), Math.abs(den));
-  return { n: num / g, d: den / g, g };
-}
-function toSup(n) {
-  const supMap = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
-  return String(n).split('').map(c => supMap[c] || c).join('');
-}
-// Форматирование линейного выражения ax + b
-function fmtLinear(a, b, v = 'x') {
-  let result = '';
-  if (a !== 0) {
-    const absA = Math.abs(a);
-    const sign = a < 0 ? '−' : '';
-    const coef = absA === 1 ? '' : String(absA);
-    result = sign + coef + v;
-  }
-  if (b !== 0) {
-    if (result === '') result += (b < 0 ? '−' + Math.abs(b) : String(b));
-    else result += ' ' + (b < 0 ? '− ' + Math.abs(b) : '+ ' + b);
-  }
-  if (result === '') result = '0';
-  return result;
-}
 
-// ============ ГЕНЕРАТОР ЗАДАНИЙ ============
+// ============ ГЕНЕРАТОР ЗАДАЧ ============
 function generateQuestions() {
   const questions = [];
 
-  // ---------- Q1: Сократить числовую дробь ----------
-  const g1 = randInt(2, 6);
-  const n1 = randInt(2, 8) * g1;
-  let d1 = randInt(2, 8) * g1;
-  while (d1 === n1) d1 = randInt(2, 8) * g1;
-  const r1 = reduceFrac(n1, d1);
-  const correct1 = fracText(r1.n, r1.d);
-  const wrong1 = [
-    fracText(r1.n + 1, r1.d),
-    fracText(r1.n, r1.d + 1),
-    fracText(n1 - g1, d1 - g1)
-  ].filter(x => x !== correct1);
+  // ---------- Q1: Площадь треугольника ----------
+  const a1 = randInt(4, 20) * 2; // основание — чётное, чтобы S было целым
+  const h1 = randInt(3, 15);
+  const S1 = (a1 * h1) / 2;
   questions.push({
-    type: 'choice',
-    topic: 'Числовая дробь',
-    text: 'Сократи дробь:',
-    expressionHTML: fracHTML(n1, d1),
-    expressionText: `${n1}/${d1}`,
-    options: uniqueOptions(correct1, wrong1, 3),
-    correct: correct1,
-    explanation: `НОД(${n1}, ${d1}) = ${r1.g}. Делим числитель и знаменатель на ${r1.g}: ${n1}÷${r1.g} = ${r1.n}, ${d1}÷${r1.g} = ${r1.d}. Ответ: ${correct1}.`
+    topic: 'Площадь △',
+    text: `Основание треугольника равно ${a1} см, а высота, проведённая к этому основанию, — ${h1} см.`,
+    task: `Найди площадь треугольника (в см²).`,
+    correct: String(S1),
+    formula: `S = ½ · a · h = ½ · ${a1} · ${h1} = ${S1}`,
+    explanation: `Площадь треугольника: S = ½ · a · h = ½ · ${a1} · ${h1} = ${S1} см².`
   });
 
-  // ---------- Q2: Раскрыть скобки и упростить (буквенное выражение) ----------
-  const a2 = randInt(2, 6);
-  const b2 = randInt(1, 7);
-  const c2 = randInt(1, 5);
-  const xCoef2 = a2;
-  const const2 = a2 * b2 - c2;
-  const correct2 = fmtLinear(xCoef2, const2);
-  const wrong2 = [
-    fmtLinear(xCoef2, const2 + 1),
-    fmtLinear(xCoef2 + 1, const2),
-    fmtLinear(xCoef2, a2 * b2 + c2)
-  ].filter(x => x !== correct2);
+  // ---------- Q2: Площадь параллелограмма ----------
+  const a2 = randInt(5, 18);
+  const h2 = randInt(3, 14);
+  const S2 = a2 * h2;
   questions.push({
-    type: 'choice',
-    topic: 'Буквенное выражение',
-    text: 'Раскрой скобки и упрости выражение:',
-    expressionHTML: `${a2}(x + ${b2}) − ${c2}`,
-    expressionText: `${a2}(x+${b2})−${c2}`,
-    options: uniqueOptions(correct2, wrong2, 3),
-    correct: correct2,
-    explanation: `Раскрываем: ${a2}·x + ${a2}·${b2} − ${c2} = ${a2}x + ${a2*b2} − ${c2} = ${correct2}.`
+    topic: 'Площадь ∥-грамма',
+    text: `Сторона параллелограмма равна ${a2} см, а высота, проведённая к этой стороне, — ${h2} см.`,
+    task: `Найди площадь параллелограмма (в см²).`,
+    correct: String(S2),
+    formula: `S = a · h = ${a2} · ${h2} = ${S2}`,
+    explanation: `Площадь параллелограмма: S = a · h = ${a2} · ${h2} = ${S2} см².`
   });
 
-  // ---------- Q3: Сократить дробь с переменной ----------
-  const coefN3 = randInt(2, 8);
-  const coefD3 = randInt(2, 8);
-  const g3 = gcd(coefN3, coefD3);
-  const rN3 = coefN3 / g3;
-  const rD3 = coefD3 / g3;
-  const correct3 = rD3 === 1 ? `${rN3}` : fracText(rN3, rD3);
-  const wrong3 = [
-    fracText(coefN3, coefD3),
-    fracText(rN3 + 1, rD3),
-    rD3 === 1 ? fracText(rN3, 2) : fracText(rN3, rD3 + 1)
-  ].filter(x => x !== correct3);
+  // ---------- Q3: Площадь трапеции ----------
+  const a3 = randInt(6, 16);
+  const b3 = randInt(4, 14);
+  let b3fix = b3;
+  while (b3fix === a3) b3fix = randInt(4, 14);
+  b3 = b3fix;
+  // Чтобы S было целым, (a+b)·h должно быть чётным
+  let h3 = randInt(3, 12);
+  if ((a3 + b3) * h3 % 2 !== 0) h3 = h3 * 2;
+  const S3 = ((a3 + b3) * h3) / 2;
   questions.push({
-    type: 'choice',
-    topic: 'Дробь с переменной',
-    text: 'Сократи дробь:',
-    expressionHTML: fracHTML(`${coefN3}a`, `${coefD3}a`),
-    expressionText: `${coefN3}a/${coefD3}a`,
-    options: uniqueOptions(correct3, wrong3, 3),
-    correct: correct3,
-    explanation: `Сокращаем числитель и знаменатель на ${g3}a: ${coefN3}a ÷ ${g3}a = ${rN3}, ${coefD3}a ÷ ${g3}a = ${rD3}. Ответ: ${correct3}.`
+    topic: 'Площадь трапеции',
+    text: `Основания трапеции равны ${a3} см и ${b3} см, а высота — ${h3} см.`,
+    task: `Найди площадь трапеции (в см²).`,
+    correct: String(S3),
+    formula: `S = ½ · (a + b) · h = ½ · (${a3} + ${b3}) · ${h3} = ${S3}`,
+    explanation: `Площадь трапеции: S = ½ · (a + b) · h = ½ · (${a3} + ${b3}) · ${h3} = ½ · ${a3 + b3} · ${h3} = ${S3} см².`
   });
 
-  // ---------- Q4: Привести подобные слагаемые с дробными коэффициентами ----------
-  // (a/b)x + (c/b)x = ((a+c)/b)x
-  const b4 = randInt(2, 5);
-  const a4 = randInt(1, 7);
-  const c4 = randInt(1, 7);
-  const sumAC4 = a4 + c4;
-  const g4 = gcd(sumAC4, b4);
-  const correct4 = (sumAC4 / g4) === 1 && b4 / g4 === 1 ? 'x' :
-                   b4 / g4 === 1 ? `${sumAC4 / g4}x` :
-                   fracText(`${sumAC4 / g4}x`, `${b4 / g4}`);
-  const wrong4 = [
-    fracText(`${sumAC4}x`, `${b4}`),
-    fracText(`${a4}x`, `${b4 * 2}`),
-    fracText(`${sumAC4 + 1}x`, `${b4}`)
-  ].filter(x => x !== correct4);
+  // ---------- Q4: Периметр параллелограмма ----------
+  const a4 = randInt(5, 15);
+  const b4 = randInt(5, 15);
+  const P4 = 2 * (a4 + b4);
   questions.push({
-    type: 'choice',
-    topic: 'Подобные слагаемые',
-    text: 'Приведи подобные слагаемые:',
-    expressionHTML: `${fracText(a4, b4)}x + ${fracText(c4, b4)}x`,
-    expressionText: `(${a4}/${b4})x + (${c4}/${b4})x`,
-    options: uniqueOptions(correct4, wrong4, 3),
-    correct: correct4,
-    explanation: `Складываем коэффициенты: ${a4}/${b4} + ${c4}/${b4} = ${sumAC4}/${b4}${g4 > 1 ? ' = ' + (sumAC4/g4) + '/' + (b4/g4) : ''}. Ответ: ${correct4}.`
+    topic: 'Периметр ∥-грамма',
+    text: `Стороны параллелограмма равны ${a4} см и ${b4} см.`,
+    task: `Найди периметр параллелограмма (в см).`,
+    correct: String(P4),
+    formula: `P = 2(a + b) = 2(${a4} + ${b4}) = ${P4}`,
+    explanation: `Периметр параллелограмма: P = 2(a + b) = 2(${a4} + ${b4}) = 2 · ${a4 + b4} = ${P4} см.`
   });
 
-  // ---------- Q5: На какое число можно сократить дробь ----------
-  const g5 = randInt(2, 8);
-  const n5 = randInt(2, 6) * g5;
-  let d5 = randInt(2, 6) * g5;
-  while (d5 === n5) d5 = randInt(2, 6) * g5;
-  const correct5 = String(g5);
-  const wrong5 = [String(g5 + 1), String(g5 - 1 > 0 ? g5 - 1 : 2), String(n5 > d5 ? n5 : d5)].filter(x => x !== correct5);
+  // ---------- Q5: Средняя линия треугольника ----------
+  const side5 = randInt(8, 30) * 2; // чётное, чтобы m было целым
+  const m5 = side5 / 2;
   questions.push({
-    type: 'choice',
-    topic: 'Число для сокращения',
-    text: `На какое наибольшее число можно сократить дробь ${n5}/${d5}?`,
-    expressionHTML: fracHTML(n5, d5),
-    expressionText: `${n5}/${d5}`,
-    options: uniqueOptions(correct5, wrong5, 3),
-    correct: correct5,
-    explanation: `НОД(${n5}, ${d5}) = ${g5}. Значит, дробь можно сократить на ${g5}.`
+    topic: 'Средняя линия △',
+    text: `Сторона треугольника равна ${side5} см.`,
+    task: `Найди среднюю линию треугольника, параллельную этой стороне (в см).`,
+    correct: String(m5),
+    formula: `m = a / 2 = ${side5} / 2 = ${m5}`,
+    explanation: `Средняя линия треугольника равна половине стороны, которой она параллельна: m = ${side5} / 2 = ${m5} см.`
   });
 
-  // ---------- Q6: Сократить дробь со степенью ----------
-  const coefN6 = randInt(2, 8);
-  const coefD6 = randInt(2, 8);
-  const g6 = gcd(coefN6, coefD6);
-  const rN6 = coefN6 / g6;
-  const rD6 = coefD6 / g6;
-  const powN6 = randInt(3, 5);
-  const powD6 = randInt(1, powN6 - 1);
-  const powDiff = powN6 - powD6;
-  let correct6;
-  if (rD6 === 1) {
-    correct6 = powDiff === 1 ? `${rN6}a` : `${rN6}a${powDiff > 1 ? toSup(powDiff) : ''}`;
-  } else {
-    correct6 = powDiff === 0 ? fracText(rN6, rD6) :
-               powDiff === 1 ? fracText(`${rN6}a`, `${rD6}`) :
-               fracText(`${rN6}a${toSup(powDiff)}`, `${rD6}`);
-  }
-  const wrong6 = [
-    powDiff === 1 ? fracText(`${rN6}`, `${rD6}a`) : fracText(`${rN6}`, `${rD6}a${toSup(powDiff)}`),
-    fracText(`${rN6 + 1}a${toSup(powDiff)}`, `${rD6}`),
-    fracText(`${rN6}a${toSup(powDiff + 1)}`, `${rD6}`)
-  ].filter(x => x !== correct6);
+  // ---------- Q6: Средняя линия трапеции ----------
+  const a6 = randInt(6, 20);
+  const b6 = randInt(6, 20);
+  let b6fix = b6;
+  while ((a6 + b6fix) % 2 !== 0) b6fix = randInt(6, 20);
+  b6 = b6fix;
+  const m6 = (a6 + b6) / 2;
   questions.push({
-    type: 'choice',
-    topic: 'Степени',
-    text: 'Сократи дробь:',
-    expressionHTML: fracHTML(`${coefN6}a${toSup(powN6)}`, `${coefD6}a${toSup(powD6)}`),
-    expressionText: `${coefN6}a^${powN6} / ${coefD6}a^${powD6}`,
-    options: uniqueOptions(correct6, wrong6, 3),
-    correct: correct6,
-    explanation: `Сокращаем коэффициенты на ${g6}: ${coefN6}÷${g6}=${rN6}, ${coefD6}÷${g6}=${rD6}. Сокращаем a: a${toSup(powN6)} ÷ a${toSup(powD6)} = a${toSup(powDiff)}. Ответ: ${correct6}.`
+    topic: 'Средняя линия трапеции',
+    text: `Основания трапеции равны ${a6} см и ${b6} см.`,
+    task: `Найди среднюю линию трапеции (в см).`,
+    correct: String(m6),
+    formula: `m = (a + b) / 2 = (${a6} + ${b6}) / 2 = ${m6}`,
+    explanation: `Средняя линия трапеции равна полусумме оснований: m = (${a6} + ${b6}) / 2 = ${m6} см.`
   });
 
-  // ---------- Q7: Вынести общий множитель за скобки (буквенное выражение) ----------
-  const k7 = randInt(2, 6);
-  const a7 = randInt(2, 7);
-  const b7 = randInt(2, 7);
-  const ka7 = k7 * a7;
-  const kb7 = k7 * b7;
-  const correct7 = `${k7}(${a7}x + ${b7})`;
-  const wrong7 = [
-    `${a7}(${k7}x + ${b7})`,
-    `${k7}(${ka7}x + ${kb7})`,
-    `${k7}(${a7}x − ${b7})`
-  ].filter(x => x !== correct7);
-  questions.push({
-    type: 'choice',
-    topic: 'Вынесение множителя',
-    text: 'Вынеси общий множитель за скобки:',
-    expressionHTML: `${ka7}x + ${kb7}`,
-    expressionText: `${ka7}x+${kb7}`,
-    options: uniqueOptions(correct7, wrong7, 3),
-    correct: correct7,
-    explanation: `Общий множитель — ${k7}. Делим: ${ka7}x ÷ ${k7} = ${a7}x, ${kb7} ÷ ${k7} = ${b7}. Ответ: ${correct7}.`
-  });
-
-  // ---------- Q8: Выбрать несократимую дробь ----------
-  const unsN = randInt(2, 9);
-  let unsD = randInt(2, 9);
-  while (gcd(unsN, unsD) !== 1 || unsD === unsN) unsD = randInt(2, 9);
-  const correctFrac = fracText(unsN, unsD);
-  const reducibles = [];
-  const usedPairs = new Set([`${unsN}/${unsD}`]);
-  while (reducibles.length < 3) {
-    const g = randInt(2, 4);
-    const n = randInt(2, 6) * g;
-    const d = randInt(2, 6) * g;
-    if (n !== d && gcd(n, d) > 1 && !usedPairs.has(`${n}/${d}`)) {
-      usedPairs.add(`${n}/${d}`);
-      reducibles.push(fracText(n, d));
+  // ---------- Q7: Сторона треугольника через площадь ----------
+  const S7 = randInt(10, 60) * 2; // чётное
+  const h7 = randInt(4, 12);
+  // S = 1/2 · a · h → a = 2S / h
+  // Подбираем чтобы a было целым: 2S делится на h
+  let a7 = (2 * S7) / h7;
+  let S7f = S7, h7f = h7, a7f = a7;
+  if (!Number.isInteger(a7f)) {
+    // Подбираем другие значения
+    h7f = randInt(2, 8);
+    a7f = randInt(6, 20);
+    S7f = (a7f * h7f) / 2;
+    if (!Number.isInteger(S7f)) {
+      a7f = 12; h7f = 5; S7f = 30;
     }
   }
   questions.push({
-    type: 'choice',
-    topic: 'Несократимая дробь',
-    text: 'Какая из дробей является несократимой?',
-    expressionHTML: 'Выбери верный вариант',
-    expressionText: 'выбор',
-    options: shuffle([correctFrac, ...reducibles]),
-    correct: correctFrac,
-    explanation: `Несократимая дробь — та, у которой НОД числителя и знаменателя равен 1. НОД(${unsN}, ${unsD}) = 1, значит ${correctFrac} — несократимая.`
+    topic: 'Площадь △ (обратная)',
+    text: `Площадь треугольника равна ${S7f} см², а высота, проведённая к основанию, — ${h7f} см.`,
+    task: `Найди длину основания треугольника (в см).`,
+    correct: String(a7f),
+    formula: `a = 2S / h = 2 · ${S7f} / ${h7f} = ${a7f}`,
+    explanation: `Из формулы S = ½ · a · h выражаем a: a = 2S / h = 2 · ${S7f} / ${h7f} = ${a7f} см.`
   });
 
-  // ---------- Q9: Упростить буквенное выражение с двумя переменными ----------
-  const a9 = randInt(3, 8);
-  const b9 = randInt(2, a9 - 1);
-  const c9 = randInt(1, 5);
-  const d9 = randInt(1, 5);
-  const xCoef9 = a9 - b9;
-  const const9 = -a9 * c9 + b9 * d9;
-  const correct9 = fmtLinear(xCoef9, const9);
-  const wrong9 = [
-    fmtLinear(xCoef9, -const9),
-    fmtLinear(xCoef9 + 1, const9),
-    fmtLinear(a9 + b9, const9)
-  ].filter(x => x !== correct9);
+  // ---------- Q8: Высота параллелограмма через площадь ----------
+  const a8 = randInt(5, 15);
+  const S8 = a8 * randInt(3, 12);
+  const h8 = S8 / a8;
   questions.push({
-    type: 'choice',
-    topic: 'Буквенное выражение',
-    text: 'Раскрой скобки и приведи подобные:',
-    expressionHTML: `${a9}(x − ${c9}) − ${b9}(x − ${d9})`,
-    expressionText: `${a9}(x−${c9})−${b9}(x−${d9})`,
-    options: uniqueOptions(correct9, wrong9, 3),
-    correct: correct9,
-    explanation: `Раскрываем: ${a9}x − ${a9*c9} − ${b9}x + ${b9*d9}. Приводим: (${a9}−${b9})x + (−${a9*c9}+${b9*d9}) = ${correct9}.`
+    topic: 'Площадь ∥-грамма (обратная)',
+    text: `Площадь параллелограмма равна ${S8} см², а сторона, к которой проведена высота, — ${a8} см.`,
+    task: `Найди высоту параллелограмма (в см).`,
+    correct: String(h8),
+    formula: `h = S / a = ${S8} / ${a8} = ${h8}`,
+    explanation: `Из формулы S = a · h выражаем h: h = S / a = ${S8} / ${a8} = ${h8} см.`
   });
 
-  // ---------- Q10: Сократить дробь с многочленом ----------
-  const k10 = randInt(2, 5);
-  const a10 = randInt(1, 4);
-  const b10 = randInt(1, 4);
-  const c10 = randInt(1, 4);
-  const correct10 = fracText(a10 + b10, c10);
-  const wrong10 = [
-    fracText(a10, c10),
-    fracText(a10 + b10 + c10, 1),
-    fracText(a10 * b10, c10)
-  ].filter(x => x !== correct10);
+  // ---------- Q9: Периметр трапеции (равнобедренной) ----------
+  const a9 = randInt(10, 20);
+  const b9 = randInt(4, a9 - 2);
+  // Боковая сторона: (a - b)/2 — для прямоугольной проекции
+  // Но для периметра равнобедренной трапеции: P = a + b + 2c
+  const c9 = randInt(5, 12);
+  const P9 = a9 + b9 + 2 * c9;
   questions.push({
-    type: 'choice',
-    topic: 'Многочлен',
-    text: 'Сократи дробь:',
-    expressionHTML: fracHTML(`${k10}(${a10}x + ${b10}x)`, `${k10 * c10}x`),
-    expressionText: `${k10}(${a10}x+${b10}x) / ${k10*c10}x`,
-    options: uniqueOptions(correct10, wrong10, 3),
-    correct: correct10,
-    explanation: `В числителе: ${k10}(${a10}x+${b10}x) = ${k10}·${a10+b10}x. Сокращаем на ${k10}x: остаётся ${a10+b10}/${c10}. Ответ: ${correct10}.`
+    topic: 'Периметр трапеции',
+    text: `В равнобедренной трапеции основания равны ${a9} см и ${b9} см, а боковая сторона — ${c9} см.`,
+    task: `Найди периметр трапеции (в см).`,
+    correct: String(P9),
+    formula: `P = a + b + 2c = ${a9} + ${b9} + 2 · ${c9} = ${P9}`,
+    explanation: `Периметр равнобедренной трапеции: P = a + b + 2c = ${a9} + ${b9} + 2 · ${c9} = ${P9} см.`
+  });
+
+  // ---------- Q10: Площадь через среднюю линию трапеции ----------
+  const m10 = randInt(6, 18);
+  const h10 = randInt(3, 12);
+  const S10 = m10 * h10;
+  questions.push({
+    topic: 'Площадь трапеции',
+    text: `Средняя линия трапеции равна ${m10} см, а высота — ${h10} см.`,
+    task: `Найди площадь трапеции (в см²).`,
+    correct: String(S10),
+    formula: `S = m · h = ${m10} · ${h10} = ${S10}`,
+    explanation: `Площадь трапеции через среднюю линию: S = m · h = ${m10} · ${h10} = ${S10} см².`
   });
 
   return questions;
@@ -670,8 +489,6 @@ let questions = [];
 let current = 0;
 let score = 0;
 let answers = [];
-let selectedOption = null;
-let answered = false;
 let startTime = null;
 let endTime = null;
 let timerInterval = null;
@@ -705,7 +522,7 @@ function showRegistration() {
         <button class="btn btn-primary" id="startBtn">Начать работу →</button>
       </div>
       <div class="notice">
-        ⚠️ После завершения файл со статистикой будет <strong>автоматически сформирован и скачан</strong> на твоё устройство. Имя файла — твоя фамилия и имя.
+        ⚠️ Тебе предстоит решить <strong>10 задач</strong> по темам «Площадь, периметр и средняя линия» для треугольников, параллелограммов и трапеций. Отвечай только числом (без единиц измерения). После завершения файл со статистикой будет <strong>автоматически скачан</strong> на твоё устройство.
       </div>
     </div>
   `;
@@ -752,117 +569,70 @@ function startTest() {
 }
 
 function updateProgress() {
-  document.getElementById('progressText').textContent = `Задание ${current + 1} из ${questions.length}`;
+  document.getElementById('progressText').textContent = `Задача ${current + 1} из ${questions.length}`;
   document.getElementById('scoreText').textContent = `Баллы: ${score}`;
   document.getElementById('progressFill').style.width = `${(current / questions.length) * 100}%`;
 }
 
 function renderQuestion() {
-  answered = false;
-  selectedOption = null;
   const q = questions[current];
   updateProgress();
 
   let html = `<div class="question">
     <div>
-      <span class="q-number">Задание ${current + 1}</span>
+      <span class="q-number">Задача ${current + 1}</span>
       <span class="q-topic">${q.topic}</span>
     </div>
     <div class="q-text">${q.text}</div>
-    <div class="q-expression">${q.expressionHTML}</div>`;
-
-  if (q.hint) html += `<div class="q-hint">💡 ${q.hint}</div>`;
-
-  if (q.type === 'choice') {
-    html += `<div class="options" id="options">`;
-    q.options.forEach((opt) => {
-      html += `<button class="option" data-val="${opt}">${opt}</button>`;
-    });
-    html += `</div>`;
-  } else {
-    html += `<input type="text" class="input-answer" id="userInput" placeholder="Введи ответ..." autocomplete="off">`;
-    html += `<div class="input-hint">Для дроби используй формат: числитель/знаменатель (например, 2/3)</div>`;
-  }
-
-  html += `<div class="btn-row">
-    <button class="btn btn-primary" id="checkBtn" disabled>Проверить</button>
-  </div>
-  <div id="feedback"></div>
+    <div class="q-task">🎯 ${q.task}</div>
+    <input type="text" class="input-answer" id="userInput" placeholder="Введи числовой ответ..." autocomplete="off">
+    <div class="input-hint">Запиши только число (без единиц измерения).</div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="checkBtn" disabled>Проверить</button>
+    </div>
+    <div id="feedback"></div>
   </div>`;
 
   content.innerHTML = html;
 
-  if (q.type === 'choice') {
-    document.querySelectorAll('.option').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (answered) return;
-        document.querySelectorAll('.option').forEach(b => b.classList.remove('selected'));
-        btn.classList.add('selected');
-        selectedOption = btn.dataset.val;
-        document.getElementById('checkBtn').disabled = false;
-      });
-    });
-  } else {
-    const input = document.getElementById('userInput');
-    const checkBtn = document.getElementById('checkBtn');
-    input.addEventListener('input', () => {
-      checkBtn.disabled = input.value.trim() === '';
-    });
-    input.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter' && !checkBtn.disabled) checkAnswer();
-    });
-    input.focus();
-  }
-
-  document.getElementById('checkBtn').addEventListener('click', checkAnswer);
+  const input = document.getElementById('userInput');
+  const checkBtn = document.getElementById('checkBtn');
+  input.addEventListener('input', () => {
+    checkBtn.disabled = input.value.trim() === '';
+  });
+  input.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter' && !checkBtn.disabled) checkAnswer();
+  });
+  input.focus();
+  checkBtn.addEventListener('click', checkAnswer);
 }
 
 function checkAnswer() {
-  if (answered) return;
-  answered = true;
   const q = questions[current];
-  let isCorrect = false;
-  let userAnswer = '';
+  const input = document.getElementById('userInput');
+  const userAnswer = input.value.trim().replace(',', '.');
+  input.disabled = true;
 
-  if (q.type === 'choice') {
-    userAnswer = selectedOption;
-    isCorrect = userAnswer === q.correct;
-    document.querySelectorAll('.option').forEach((btn) => {
-      btn.style.pointerEvents = 'none';
-      const val = btn.dataset.val;
-      if (val === q.correct) {
-        btn.style.background = '#c6f6d5';
-        btn.style.borderColor = '#38a169';
-      } else if (val === selectedOption && !isCorrect) {
-        btn.style.background = '#fed7d7';
-        btn.style.borderColor = '#e53e3e';
-      }
-    });
-  } else {
-    const input = document.getElementById('userInput');
-    userAnswer = input.value.trim().replace(/\s+/g, '');
-    input.disabled = true;
-    const normalizedUser = userAnswer;
-    const normalizedCorrect = q.correct.replace(/\s+/g, '');
-    isCorrect = normalizedUser === normalizedCorrect;
-    input.style.borderColor = isCorrect ? '#38a169' : '#e53e3e';
-    input.style.background = isCorrect ? '#c6f6d5' : '#fed7d7';
-  }
+  const isCorrect = userAnswer === q.correct || parseFloat(userAnswer) === parseFloat(q.correct);
 
   if (isCorrect) score++;
+  input.style.borderColor = isCorrect ? '#38a169' : '#e53e3e';
+  input.style.background = isCorrect ? '#c6f6d5' : '#fed7d7';
+
   answers.push({
     correct: isCorrect,
     userAnswer,
     correctAnswer: q.correct,
-    question: `${q.text} ${q.expressionText}`,
-    topic: q.topic
+    question: `${q.text} ${q.task}`,
+    topic: q.topic,
+    formula: q.formula
   });
 
   const feedback = document.getElementById('feedback');
   feedback.className = 'feedback ' + (isCorrect ? 'correct' : 'wrong');
   feedback.innerHTML = `<strong>${isCorrect ? '✅ Верно!' : '❌ Неверно'}</strong>
-    ${!isCorrect && q.type === 'input' ? `Твой ответ: ${userAnswer}. Правильный ответ: ${q.correct}.<br>` : ''}
-    ${!isCorrect && q.type === 'choice' ? `Правильный ответ: ${q.correct}.<br>` : ''}
+    ${!isCorrect ? `Твой ответ: ${userAnswer}. Правильный ответ: <strong>${q.correct}</strong>.<br>` : ''}
+    <div class="formula">${q.formula}</div><br>
     ${q.explanation}`;
 
   const btnRow = document.querySelector('.btn-row');
@@ -882,7 +652,8 @@ function buildFileContent() {
 
   let c = `========================================\n`;
   c += `  РАБОЧИЙ ЛИСТ — СТАТИСТИКА\n`;
-  c += `  Тема: Сокращение дробей и буквенные выражения\n`;
+  c += `  Тема: Площадь, периметр и средняя линия\n`;
+  c += `        (треугольники, параллелограммы, трапеции)\n`;
   c += `  Класс: 8\n`;
   c += `========================================\n\n`;
   c += `УЧЕНИК\n`;
@@ -901,8 +672,9 @@ function buildFileContent() {
   c += `ДЕТАЛИЗАЦИЯ ОТВЕТОВ\n`;
   c += `----------------------------------------\n`;
   answers.forEach((a, i) => {
-    c += `\nЗадание ${i + 1} [${a.topic}]:\n`;
+    c += `\nЗадача ${i + 1} [${a.topic}]:\n`;
     c += `  ${a.question}\n`;
+    c += `  Формула: ${a.formula}\n`;
     c += `  Ответ ученика:    ${a.userAnswer}\n`;
     c += `  Правильный ответ: ${a.correctAnswer}\n`;
     c += `  Статус: ${a.correct ? 'ВЕРНО' : 'НЕВЕРНО'}\n`;
@@ -942,15 +714,15 @@ function showResult() {
 
   const percent = (score / questions.length) * 100;
   let emoji, title, message;
-  if (percent === 100) { emoji = '🏆'; title = 'Превосходно!'; message = 'Все ответы верные! Ты отлично владеешь темой.'; }
-  else if (percent >= 80) { emoji = '🎉'; title = 'Отличный результат!'; message = 'Ты хорошо понимаешь тему. Ещё чуть-чуть — и будет идеально!'; }
-  else if (percent >= 60) { emoji = '👍'; title = 'Хороший результат'; message = 'Базовые навыки усвоены. Повтори правила преобразования выражений.'; }
-  else if (percent >= 40) { emoji = '📚'; title = 'Нужно подтянуть'; message = 'Рекомендуем повторить правила раскрытия скобок и сокращения дробей.'; }
-  else { emoji = '💪'; title = 'Не сдавайся!'; message = 'Перечитай теорию и попробуй ещё раз.'; }
+  if (percent === 100) { emoji = '🏆'; title = 'Превосходно!'; message = 'Все задачи решены верно! Ты отлично владеешь формулами площади, периметра и средней линии.'; }
+  else if (percent >= 80) { emoji = '🎉'; title = 'Отличный результат!'; message = 'Ты хорошо знаешь формулы. Ещё чуть-чуть — и будет идеально!'; }
+  else if (percent >= 60) { emoji = '👍'; title = 'Хороший результат'; message = 'Базовые формулы усвоены. Повтори формулы площади и средней линии.'; }
+  else if (percent >= 40) { emoji = '📚'; title = 'Нужно подтянуть'; message = 'Рекомендуем повторить формулы: S△ = ½ah, S∥ = ah, Sтрап = ½(a+b)h, m = (a+b)/2.'; }
+  else { emoji = '💪'; title = 'Не сдавайся!'; message = 'Перечитай теорию о площадях и средних линиях и попробуй ещё раз.'; }
 
   let details = answers.map((a, i) => `
     <div class="result-item">
-      <span>Задание ${i + 1} <span style="color:#718096; font-size:12px;">(${a.topic})</span></span>
+      <span>Задача ${i + 1} <span style="color:#718096; font-size:12px;">(${a.topic})</span></span>
       <span class="${a.correct ? 'status-ok' : 'status-no'}">${a.correct ? '✓ Верно' : '✗ Неверно'}</span>
     </div>`).join('');
 
