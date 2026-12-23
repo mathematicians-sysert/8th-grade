@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Рабочий лист: Площадь, периметр, средняя линия — 8 класс</title>
+<title>Рабочий лист: Квадратные уравнения — 8 класс</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-400-normal.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-700-normal.css">
 <style>
@@ -31,6 +31,21 @@
   }
   .header h1 { font-size: 24px; margin-bottom: 8px; }
   .header p { opacity: 0.9; font-size: 15px; }
+  .structure-info {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .structure-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .level-base { background: #c6f6d5; color: #22543d; }
+  .level-advanced { background: #feebc8; color: #744210; }
   .progress-wrap {
     padding: 20px 40px 0;
     background: #f7fafc;
@@ -71,6 +86,14 @@
     font-weight: 700;
     margin-bottom: 14px;
   }
+  .q-level {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-left: 8px;
+  }
   .q-topic {
     display: inline-block;
     background: #edf2ff;
@@ -87,6 +110,19 @@
     margin-bottom: 14px;
     font-weight: 500;
     color: #2d3748;
+  }
+  .q-equation {
+    background: #f7fafc;
+    border-left: 4px solid #667eea;
+    padding: 20px 24px;
+    border-radius: 8px;
+    font-size: 22px;
+    font-family: 'Cambria Math', 'Times New Roman', serif;
+    font-style: italic;
+    margin: 12px 0 18px;
+    color: #2d3748;
+    text-align: center;
+    letter-spacing: 1px;
   }
   .q-task {
     background: #f7fafc;
@@ -171,6 +207,7 @@
     padding: 6px 12px;
     border-radius: 6px;
     font-family: 'Cambria Math', 'Times New Roman', serif;
+    font-style: italic;
     margin: 4px 0;
   }
   .result { text-align: center; animation: fadeIn 0.5s; }
@@ -283,23 +320,37 @@
     margin-top: 8px;
     font-weight: 700;
   }
+  .reg-timer {
+    background: rgba(255,255,255,0.15);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    margin-top: 14px;
+    display: inline-block;
+    font-weight: 700;
+  }
   @media (max-width: 600px) {
     .header, .content, .progress-wrap { padding-left: 20px; padding-right: 20px; }
     .header h1 { font-size: 20px; }
     .q-text { font-size: 16px; }
+    .q-equation { font-size: 19px; padding: 16px; }
   }
 </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
-      <h1>📐 Площадь, периметр и средняя линия</h1>
-      <p>Рабочий лист • 8 класс • 10 задач базового уровня</p>
+      <h1>📊 Квадратные уравнения</h1>
+      <p>Рабочий лист • 8 класс • 10 заданий</p>
+      <div class="structure-info">
+        <span class="structure-badge level-base">Базовый: 6</span>
+        <span class="structure-badge level-advanced">Повышенный: 4</span>
+      </div>
       <div class="timer" id="timer" style="display:none;">⏱ <span id="timerValue">00:00</span></div>
     </div>
     <div class="progress-wrap" id="progressWrap" style="display:none;">
       <div class="progress-info">
-        <span id="progressText">Задача 1 из 10</span>
+        <span id="progressText">Задание 1 из 10</span>
         <span id="scoreText">Баллы: 0</span>
       </div>
       <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
@@ -321,162 +372,231 @@ function formatDateTime(d) {
   const pad = n => n.toString().padStart(2, '0');
   return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
-function fracHTML(num, den) {
-  return `<span class="fraction"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+function buildEquation(b, c) {
+  let s = 'x²';
+  if (b !== 0) {
+    const absB = Math.abs(b);
+    const sign = b < 0 ? ' − ' : ' + ';
+    const coef = absB === 1 ? '' : String(absB);
+    s += sign + coef + 'x';
+  }
+  if (c !== 0) {
+    const sign = c < 0 ? ' − ' : ' + ';
+    s += sign + Math.abs(c);
+  }
+  return s + ' = 0';
 }
-function fracText(num, den) {
-  return `${num}/${den}`;
+function buildEquationA(a, b, c) {
+  let s = '';
+  const absA = Math.abs(a);
+  if (a < 0) s += '−';
+  s += (absA === 1 ? '' : String(absA)) + 'x²';
+  if (b !== 0) {
+    const absB = Math.abs(b);
+    const sign = b < 0 ? ' − ' : ' + ';
+    const coef = absB === 1 ? '' : String(absB);
+    s += sign + coef + 'x';
+  }
+  if (c !== 0) {
+    const sign = c < 0 ? ' − ' : ' + ';
+    s += sign + Math.abs(c);
+  }
+  return s + ' = 0';
 }
 
 // ============ ГЕНЕРАТОР ЗАДАЧ ============
 function generateQuestions() {
   const questions = [];
 
-  // ---------- Q1: Площадь треугольника ----------
-  const a1 = randInt(4, 20) * 2;
-  const h1 = randInt(3, 15);
-  const S1 = (a1 * h1) / 2;
+  // ===== БАЗОВЫЙ УРОВЕНЬ (6 заданий) =====
+
+  // Q1: Решить уравнение, найти больший корень
+  const x1_1 = randInt(-6, 4);
+  let x2_1 = randInt(-6, 4);
+  while (x2_1 === x1_1) x2_1 = randInt(-6, 4);
+  const b1 = -(x1_1 + x2_1);
+  const c1 = x1_1 * x2_1;
+  const biggerRoot1 = Math.max(x1_1, x2_1);
   questions.push({
-    topic: 'Площадь △',
-    text: `Основание треугольника равно ${a1} см, а высота, проведённая к этому основанию, — ${h1} см.`,
-    task: `Найди площадь треугольника (в см²).`,
-    correct: String(S1),
-    formulaHTML: `S = ${fracHTML('1', '2')} · a · h = ${fracHTML('1', '2')} · ${a1} · ${h1} = ${S1}`,
-    formulaText: `S = ½·a·h = ½·${a1}·${h1} = ${S1}`,
-    explanation: `Площадь треугольника: S = ½ · a · h = ½ · ${a1} · ${h1} = ${S1} см².`
+    level: 'base',
+    topic: 'Решение уравнения',
+    text: `Реши квадратное уравнение:`,
+    equation: buildEquation(b1, c1),
+    task: `В ответ запиши больший корень.`,
+    correct: String(biggerRoot1),
+    formulaHTML: `D = ${b1*b1 - 4*c1}<br>x₁ = ${Math.min(x1_1, x2_1)}, x₂ = ${Math.max(x1_1, x2_1)}`,
+    formulaText: `D = ${b1*b1 - 4*c1}, x₁ = ${Math.min(x1_1, x2_1)}, x₂ = ${Math.max(x1_1, x2_1)}`,
+    explanation: `D = ${b1}² − 4·1·${c1} = ${b1*b1 - 4*c1}. Корни: x₁ = ${Math.min(x1_1, x2_1)}, x₂ = ${Math.max(x1_1, x2_1)}. Больший корень: ${biggerRoot1}.`
   });
 
-  // ---------- Q2: Площадь параллелограмма ----------
-  const a2 = randInt(5, 18);
-  const h2 = randInt(3, 14);
-  const S2 = a2 * h2;
+  // Q2: Решить уравнение, найти меньший корень
+  const x1_2 = randInt(-7, 5);
+  let x2_2 = randInt(-7, 5);
+  while (x2_2 === x1_2) x2_2 = randInt(-7, 5);
+  const b2 = -(x1_2 + x2_2);
+  const c2 = x1_2 * x2_2;
+  const smallerRoot2 = Math.min(x1_2, x2_2);
   questions.push({
-    topic: 'Площадь ∥-грамма',
-    text: `Сторона параллелограмма равна ${a2} см, а высота, проведённая к этой стороне, — ${h2} см.`,
-    task: `Найди площадь параллелограмма (в см²).`,
-    correct: String(S2),
-    formulaHTML: `S = a · h = ${a2} · ${h2} = ${S2}`,
-    formulaText: `S = a·h = ${a2}·${h2} = ${S2}`,
-    explanation: `Площадь параллелограмма: S = a · h = ${a2} · ${h2} = ${S2} см².`
+    level: 'base',
+    topic: 'Решение уравнения',
+    text: `Реши квадратное уравнение:`,
+    equation: buildEquation(b2, c2),
+    task: `В ответ запиши меньший корень.`,
+    correct: String(smallerRoot2),
+    formulaHTML: `D = ${b2*b2 - 4*c2}<br>x₁ = ${Math.min(x1_2, x2_2)}, x₂ = ${Math.max(x1_2, x2_2)}`,
+    formulaText: `D = ${b2*b2 - 4*c2}, x₁ = ${Math.min(x1_2, x2_2)}, x₂ = ${Math.max(x1_2, x2_2)}`,
+    explanation: `D = ${b2*b2 - 4*c2}. Корни: x₁ = ${Math.min(x1_2, x2_2)}, x₂ = ${Math.max(x1_2, x2_2)}. Меньший корень: ${smallerRoot2}.`
   });
 
-  // ---------- Q3: Площадь трапеции ----------
-  const a3 = randInt(6, 16);
-  let b3 = randInt(4, 14);
-  while (b3 === a3) b3 = randInt(4, 14);
-  let h3 = randInt(3, 12);
-  if ((a3 + b3) * h3 % 2 !== 0) h3 = h3 * 2;
-  const S3 = ((a3 + b3) * h3) / 2;
+  // Q3: Найти дискриминант
+  const a3 = randInt(1, 4);
+  const b3 = randInt(-8, 8);
+  const c3 = randInt(-10, 10);
+  const D3 = b3 * b3 - 4 * a3 * c3;
   questions.push({
-    topic: 'Площадь трапеции',
-    text: `Основания трапеции равны ${a3} см и ${b3} см, а высота — ${h3} см.`,
-    task: `Найди площадь трапеции (в см²).`,
-    correct: String(S3),
-    formulaHTML: `S = ${fracHTML('1', '2')} · (a + b) · h = ${fracHTML('1', '2')} · (${a3} + ${b3}) · ${h3} = ${S3}`,
-    formulaText: `S = ½·(a+b)·h = ½·(${a3}+${b3})·${h3} = ${S3}`,
-    explanation: `Площадь трапеции: S = ½ · (a + b) · h = ½ · (${a3} + ${b3}) · ${h3} = ½ · ${a3+b3} · ${h3} = ${S3} см².`
+    level: 'base',
+    topic: 'Дискриминант',
+    text: `Найди дискриминант квадратного уравнения:`,
+    equation: buildEquationA(a3, b3, c3),
+    task: `Вычисли D.`,
+    correct: String(D3),
+    formulaHTML: `D = b² − 4ac = ${b3*b3 - 4*a3*c3}`,
+    formulaText: `D = ${b3}² − 4·${a3}·${c3} = ${b3*b3} − ${4*a3*c3} = ${D3}`,
+    explanation: `D = b² − 4ac = ${b3}² − 4·${a3}·${c3} = ${b3*b3} − ${4*a3*c3} = ${D3}.`
   });
 
-  // ---------- Q4: Периметр параллелограмма ----------
-  const a4 = randInt(5, 15);
-  const b4 = randInt(5, 15);
-  const P4 = 2 * (a4 + b4);
-  questions.push({
-    topic: 'Периметр ∥-грамма',
-    text: `Стороны параллелограмма равны ${a4} см и ${b4} см.`,
-    task: `Найди периметр параллелограмма (в см).`,
-    correct: String(P4),
-    formulaHTML: `P = 2(a + b) = 2(${a4} + ${b4}) = ${P4}`,
-    formulaText: `P = 2(a+b) = 2(${a4}+${b4}) = ${P4}`,
-    explanation: `Периметр параллелограмма: P = 2(a + b) = 2(${a4} + ${b4}) = 2 · ${a4 + b4} = ${P4} см.`
-  });
-
-  // ---------- Q5: Средняя линия треугольника ----------
-  const side5 = randInt(8, 30) * 2;
-  const m5 = side5 / 2;
-  questions.push({
-    topic: 'Средняя линия △',
-    text: `Сторона треугольника равна ${side5} см.`,
-    task: `Найди среднюю линию треугольника, параллельную этой стороне (в см).`,
-    correct: String(m5),
-    formulaHTML: `m = ${fracHTML('a', '2')} = ${fracHTML(side5, '2')} = ${m5}`,
-    formulaText: `m = a/2 = ${side5}/2 = ${m5}`,
-    explanation: `Средняя линия треугольника равна половине стороны, которой она параллельна: m = ${side5} / 2 = ${m5} см.`
-  });
-
-  // ---------- Q6: Средняя линия трапеции ----------
-  const a6 = randInt(6, 20);
-  let b6 = randInt(6, 20);
-  while ((a6 + b6) % 2 !== 0) b6 = randInt(6, 20);
-  const m6 = (a6 + b6) / 2;
-  questions.push({
-    topic: 'Средняя линия трапеции',
-    text: `Основания трапеции равны ${a6} см и ${b6} см.`,
-    task: `Найди среднюю линию трапеции (в см).`,
-    correct: String(m6),
-    formulaHTML: `m = ${fracHTML('a + b', '2')} = ${fracHTML(`${a6} + ${b6}`, '2')} = ${m6}`,
-    formulaText: `m = (a+b)/2 = (${a6}+${b6})/2 = ${m6}`,
-    explanation: `Средняя линия трапеции равна полусумме оснований: m = (${a6} + ${b6}) / 2 = ${m6} см.`
-  });
-
-  // ---------- Q7: Основание треугольника по площади и высоте ----------
-  let h7 = randInt(2, 8);
-  let a7 = randInt(6, 20);
-  let S7 = (a7 * h7) / 2;
-  if (!Number.isInteger(S7)) {
-    h7 = 4; a7 = 12; S7 = 24;
+  // Q4: Неполное квадратное уравнение ax² + bx = 0, найти больший корень
+  const a4 = randInt(1, 3);
+  const b4 = randInt(2, 8) * (Math.random() < 0.5 ? 1 : -1);
+  const root4 = -b4 / a4;
+  let a4f = a4, b4f = b4, root4f = root4;
+  if (!Number.isInteger(root4f)) {
+    a4f = 2; b4f = -6; root4f = 3;
   }
+  const biggerRoot4 = Math.max(0, root4f);
   questions.push({
-    topic: 'Площадь △ (обратная)',
-    text: `Площадь треугольника равна ${S7} см², а высота, проведённая к основанию, — ${h7} см.`,
-    task: `Найди длину основания треугольника (в см).`,
-    correct: String(a7),
-    formulaHTML: `a = ${fracHTML('2S', 'h')} = ${fracHTML(`2 · ${S7}`, h7)} = ${a7}`,
-    formulaText: `a = 2S/h = (2·${S7})/${h7} = ${a7}`,
-    explanation: `Из формулы S = ½ · a · h выражаем a: a = 2S / h = 2 · ${S7} / ${h7} = ${a7} см.`
+    level: 'base',
+    topic: 'Неполное уравнение',
+    text: `Реши неполное квадратное уравнение:`,
+    equation: buildEquationA(a4f, b4f, 0),
+    task: `В ответ запиши больший корень.`,
+    correct: String(biggerRoot4),
+    formulaHTML: `x₁ = 0, x₂ = ${root4f}`,
+    formulaText: `x₁ = 0, x₂ = ${root4f}`,
+    explanation: `Выносим x за скобки: x(${a4f}x ${b4f >= 0 ? '+' : '−'} ${Math.abs(b4f)}) = 0. Отсюда x₁ = 0, x₂ = ${root4f}. Больший корень: ${biggerRoot4}.`
   });
 
-  // ---------- Q8: Высота параллелограмма по площади и стороне ----------
-  const a8 = randInt(5, 15);
-  const h8 = randInt(3, 12);
-  const S8 = a8 * h8;
+  // Q5: Неполное квадратное уравнение ax² − c = 0, найти положительный корень
+  const x5 = randInt(2, 7);
+  const a5 = randInt(1, 3);
+  const c5 = a5 * x5 * x5;
   questions.push({
-    topic: 'Площадь ∥-грамма (обратная)',
-    text: `Площадь параллелограмма равна ${S8} см², а сторона, к которой проведена высота, — ${a8} см.`,
-    task: `Найди высоту параллелограмма (в см).`,
-    correct: String(h8),
-    formulaHTML: `h = ${fracHTML('S', 'a')} = ${fracHTML(S8, a8)} = ${h8}`,
-    formulaText: `h = S/a = ${S8}/${a8} = ${h8}`,
-    explanation: `Из формулы S = a · h выражаем h: h = S / a = ${S8} / ${a8} = ${h8} см.`
+    level: 'base',
+    topic: 'Неполное уравнение',
+    text: `Реши неполное квадратное уравнение:`,
+    equation: buildEquationA(a5, 0, -c5),
+    task: `В ответ запиши положительный корень.`,
+    correct: String(x5),
+    formulaHTML: `${a5}x² = ${c5}<br>x² = ${x5}²<br>x = ±${x5}`,
+    formulaText: `x² = ${x5}², x = ±${x5}`,
+    explanation: `${a5}x² = ${c5}, x² = ${c5/a5} = ${x5}². Корни: x = ±${x5}. Положительный корень: ${x5}.`
   });
 
-  // ---------- Q9: Периметр равнобедренной трапеции ----------
-  const a9 = randInt(10, 20);
-  const b9 = randInt(4, a9 - 2);
-  const c9 = randInt(5, 12);
-  const P9 = a9 + b9 + 2 * c9;
+  // Q6: Сумма корней по теореме Виета
+  const x1_6 = randInt(-8, 8);
+  let x2_6 = randInt(-8, 8);
+  while (x2_6 === x1_6) x2_6 = randInt(-8, 8);
+  const b6 = -(x1_6 + x2_6);
+  const c6 = x1_6 * x2_6;
+  const sumRoots6 = x1_6 + x2_6;
   questions.push({
-    topic: 'Периметр трапеции',
-    text: `В равнобедренной трапеции основания равны ${a9} см и ${b9} см, а боковая сторона — ${c9} см.`,
-    task: `Найди периметр трапеции (в см).`,
-    correct: String(P9),
-    formulaHTML: `P = a + b + 2c = ${a9} + ${b9} + 2 · ${c9} = ${P9}`,
-    formulaText: `P = a+b+2c = ${a9}+${b9}+2·${c9} = ${P9}`,
-    explanation: `Периметр равнобедренной трапеции: P = a + b + 2c = ${a9} + ${b9} + 2 · ${c9} = ${P9} см.`
+    level: 'base',
+    topic: 'Теорема Виета',
+    text: `Не решая уравнения, найди сумму его корней:`,
+    equation: buildEquation(b6, c6),
+    task: `Вычисли x₁ + x₂.`,
+    correct: String(sumRoots6),
+    formulaHTML: `По теореме Виета: x₁ + x₂ = −b = ${sumRoots6}`,
+    formulaText: `x₁ + x₂ = −b = ${sumRoots6}`,
+    explanation: `По теореме Виета: x₁ + x₂ = −b = −(${b6}) = ${sumRoots6}.`
   });
 
-  // ---------- Q10: Площадь трапеции через среднюю линию ----------
-  const m10 = randInt(6, 18);
-  const h10 = randInt(3, 12);
-  const S10 = m10 * h10;
+  // ===== ПОВЫШЕННЫЙ УРОВЕНЬ (4 задания) =====
+
+  // Q7: Произведение корней по теореме Виета
+  const x1_7 = randInt(-9, 9);
+  let x2_7 = randInt(-9, 9);
+  while (x2_7 === x1_7 || x2_7 === 0) x2_7 = randInt(-9, 9);
+  const b7 = -(x1_7 + x2_7);
+  const c7 = x1_7 * x2_7;
   questions.push({
-    topic: 'Площадь трапеции',
-    text: `Средняя линия трапеции равна ${m10} см, а высота — ${h10} см.`,
-    task: `Найди площадь трапеции (в см²).`,
-    correct: String(S10),
-    formulaHTML: `S = m · h = ${m10} · ${h10} = ${S10}`,
-    formulaText: `S = m·h = ${m10}·${h10} = ${S10}`,
-    explanation: `Площадь трапеции через среднюю линию: S = m · h = ${m10} · ${h10} = ${S10} см².`
+    level: 'advanced',
+    topic: 'Теорема Виета',
+    text: `Не решая уравнения, найди произведение его корней:`,
+    equation: buildEquation(b7, c7),
+    task: `Вычисли x₁ · x₂.`,
+    correct: String(c7),
+    formulaHTML: `По теореме Виета: x₁ · x₂ = c = ${c7}`,
+    formulaText: `x₁ · x₂ = c = ${c7}`,
+    explanation: `По теореме Виета: x₁ · x₂ = c = ${c7}.`
+  });
+
+  // Q8: Составить уравнение по корням (найти свободный член)
+  const x1_8 = randInt(-6, 6);
+  let x2_8 = randInt(-6, 6);
+  while (x2_8 === x1_8) x2_8 = randInt(-6, 6);
+  const sumRoots8 = x1_8 + x2_8;
+  const prodRoots8 = x1_8 * x2_8;
+  const b8 = -sumRoots8;
+  questions.push({
+    level: 'advanced',
+    topic: 'Составление уравнения',
+    text: `Составь квадратное уравнение, корни которого равны ${x1_8} и ${x2_8}. Уравнение имеет вид:`,
+    equation: `x² ${b8 >= 0 ? '+ ' + (b8 === 0 ? '' : b8) : '− ' + Math.abs(b8)}x + p = 0`,
+    task: `Найди свободный член p.`,
+    correct: String(prodRoots8),
+    formulaHTML: `p = x₁ · x₂ = ${x1_8} · ${x2_8} = ${prodRoots8}`,
+    formulaText: `p = x₁·x₂ = ${x1_8}·${x2_8} = ${prodRoots8}`,
+    explanation: `По теореме Виета: p = x₁ · x₂ = ${x1_8} · ${x2_8} = ${prodRoots8}.`
+  });
+
+  // Q9: Один корень известен, найти второй
+  const x1_9 = randInt(-5, 5);
+  let x2_9 = randInt(-5, 5);
+  while (x2_9 === x1_9) x2_9 = randInt(-5, 5);
+  const b9 = -(x1_9 + x2_9);
+  const c9 = x1_9 * x2_9;
+  questions.push({
+    level: 'advanced',
+    topic: 'Свойства корней',
+    text: `Один из корней уравнения`,
+    equation: buildEquation(b9, c9),
+    taskText2: `равен ${x1_9}. Найди второй корень.`,
+    correct: String(x2_9),
+    formulaHTML: `По теореме Виета: x₁ + x₂ = −b = ${-b9}<br>${x1_9} + x₂ = ${-b9}<br>x₂ = ${x2_9}`,
+    formulaText: `x₁ + x₂ = ${-b9}, x₂ = ${x2_9}`,
+    explanation: `По теореме Виета: x₁ + x₂ = −b = ${-b9}. Подставляем x₁ = ${x1_9}: ${x1_9} + x₂ = ${-b9}, откуда x₂ = ${x2_9}.`
+  });
+
+  // Q10: Найти значение выражения через корни
+  const x1_10 = randInt(-5, 5);
+  let x2_10 = randInt(-5, 5);
+  while (x2_10 === x1_10) x2_10 = randInt(-5, 5);
+  const b10 = -(x1_10 + x2_10);
+  const c10 = x1_10 * x2_10;
+  const sum10 = x1_10 + x2_10;
+  const prod10 = x1_10 * x2_10;
+  const ans10 = sum10 * sum10 - 2 * prod10;
+  questions.push({
+    level: 'advanced',
+    topic: 'Выражение через корни',
+    text: `Не решая уравнения, найди значение выражения x₁² + x₂², где x₁ и x₂ — корни уравнения:`,
+    equation: buildEquation(b10, c10),
+    task: `Вычисли x₁² + x₂².`,
+    correct: String(ans10),
+    formulaHTML: `x₁² + x₂² = (x₁ + x₂)² − 2x₁x₂ = ${sum10}² − 2·${prod10} = ${ans10}`,
+    formulaText: `x₁² + x₂² = ${sum10}² − 2·${prod10} = ${ans10}`,
+    explanation: `По теореме Виета: x₁ + x₂ = ${sum10}, x₁·x₂ = ${prod10}. Тогда x₁² + x₂² = (x₁ + x₂)² − 2x₁x₂ = ${sum10}² − 2·${prod10} = ${sum10*sum10} − ${2*prod10} = ${ans10}.`
   });
 
   return questions;
@@ -488,9 +608,17 @@ let questions = [];
 let current = 0;
 let score = 0;
 let answers = [];
-let startTime = null;
+// Время начала — с момента запуска страницы
+let startTime = new Date();
 let endTime = null;
 let timerInterval = null;
+
+function levelName(level) {
+  return level === 'base' ? 'Базовый' : 'Повышенный';
+}
+function levelClass(level) {
+  return level === 'base' ? 'level-base' : 'level-advanced';
+}
 
 // ============ ЭКРАНЫ ============
 const content = document.getElementById('content');
@@ -498,9 +626,17 @@ const progressWrap = document.getElementById('progressWrap');
 const timerEl = document.getElementById('timer');
 const timerValue = document.getElementById('timerValue');
 
+// Запускаем таймер сразу при загрузке страницы
+function startGlobalTimer() {
+  timerEl.style.display = 'inline-block';
+  timerInterval = setInterval(() => {
+    const elapsed = Math.floor((Date.now() - startTime.getTime()) / 1000);
+    timerValue.textContent = formatTime(elapsed);
+  }, 1000);
+}
+
 function showRegistration() {
   progressWrap.style.display = 'none';
-  timerEl.style.display = 'none';
   content.innerHTML = `
     <div class="reg-form">
       <h2 style="margin-bottom:8px; text-align:center;">📝 Регистрация</h2>
@@ -521,7 +657,11 @@ function showRegistration() {
         <button class="btn btn-primary" id="startBtn">Начать работу →</button>
       </div>
       <div class="notice">
-        ⚠️ Тебе предстоит решить <strong>10 задач</strong> по темам «Площадь, периметр и средняя линия» для треугольников, параллелограммов и трапеций. Отвечай только числом (без единиц измерения). После завершения файл со статистикой будет <strong>автоматически скачан</strong> на твоё устройство.
+        ⚠️ Тебе предстоит решить <strong>10 заданий</strong> по теме «Квадратные уравнения»:<br>
+        • <span class="structure-badge level-base">Базовый: 6 заданий</span><br>
+        • <span class="structure-badge level-advanced">Повышенный: 4 задания</span><br><br>
+        Отвечай только числом. После завершения файл со статистикой будет <strong>автоматически скачан</strong>.<br><br>
+        ⏱ <strong>Время отсчитывается с момента открытия страницы</strong> — оно будет зафиксировано в статистике.
       </div>
     </div>
   `;
@@ -556,19 +696,12 @@ function startTest() {
   score = 0;
   answers = [];
 
-  startTime = new Date();
   progressWrap.style.display = 'block';
-  timerEl.style.display = 'inline-block';
-  timerInterval = setInterval(() => {
-    const elapsed = Math.floor((Date.now() - startTime.getTime()) / 1000);
-    timerValue.textContent = formatTime(elapsed);
-  }, 1000);
-
   renderQuestion();
 }
 
 function updateProgress() {
-  document.getElementById('progressText').textContent = `Задача ${current + 1} из ${questions.length}`;
+  document.getElementById('progressText').textContent = `Задание ${current + 1} из ${questions.length}`;
   document.getElementById('scoreText').textContent = `Баллы: ${score}`;
   document.getElementById('progressFill').style.width = `${(current / questions.length) * 100}%`;
 }
@@ -577,15 +710,24 @@ function renderQuestion() {
   const q = questions[current];
   updateProgress();
 
+  let taskHtml = '';
+  if (q.taskText2) {
+    taskHtml = `<div class="q-task">🎯 ${q.text} <em>${q.taskText2}</em></div>`;
+  } else {
+    taskHtml = `<div class="q-task">🎯 ${q.task}</div>`;
+  }
+
   let html = `<div class="question">
     <div>
-      <span class="q-number">Задача ${current + 1}</span>
+      <span class="q-number">Задание ${current + 1}</span>
+      <span class="q-level ${levelClass(q.level)}">${levelName(q.level)}</span>
       <span class="q-topic">${q.topic}</span>
     </div>
     <div class="q-text">${q.text}</div>
-    <div class="q-task">🎯 ${q.task}</div>
+    <div class="q-equation">${q.equation}</div>
+    ${taskHtml}
     <input type="text" class="input-answer" id="userInput" placeholder="Введи числовой ответ..." autocomplete="off">
-    <div class="input-hint">Запиши только число (без единиц измерения).</div>
+    <div class="input-hint">Запиши только число.</div>
     <div class="btn-row">
       <button class="btn btn-primary" id="checkBtn" disabled>Проверить</button>
     </div>
@@ -622,8 +764,9 @@ function checkAnswer() {
     correct: isCorrect,
     userAnswer,
     correctAnswer: q.correct,
-    question: `${q.text} ${q.task}`,
+    question: `${q.text} ${q.equation} ${q.taskText2 || q.task}`,
     topic: q.topic,
+    level: q.level,
     formula: q.formulaText
   });
 
@@ -649,10 +792,15 @@ function buildFileContent() {
   const elapsedSec = Math.floor((endTime - startTime) / 1000);
   const percent = (score / questions.length) * 100;
 
+  const byLevel = { base: { total: 0, correct: 0 }, advanced: { total: 0, correct: 0 } };
+  answers.forEach(a => {
+    byLevel[a.level].total++;
+    if (a.correct) byLevel[a.level].correct++;
+  });
+
   let c = `========================================\n`;
   c += `  РАБОЧИЙ ЛИСТ — СТАТИСТИКА\n`;
-  c += `  Тема: Площадь, периметр и средняя линия\n`;
-  c += `        (треугольники, параллелограммы, трапеции)\n`;
+  c += `  Тема: Квадратные уравнения\n`;
   c += `  Класс: 8\n`;
   c += `========================================\n\n`;
   c += `УЧЕНИК\n`;
@@ -660,20 +808,25 @@ function buildFileContent() {
   c += `  Имя:     ${student.firstName}\n`;
   c += `\n`;
   c += `ВРЕМЯ ВЫПОЛНЕНИЯ\n`;
-  c += `  Начало:       ${formatDateTime(startTime)}\n`;
-  c += `  Окончание:    ${formatDateTime(endTime)}\n`;
-  c += `  Длительность: ${formatTime(elapsedSec)}\n`;
+  c += `  Страница открыта: ${formatDateTime(startTime)}\n`;
+  c += `  Работа завершена: ${formatDateTime(endTime)}\n`;
+  c += `  Общее время:      ${formatTime(elapsedSec)}\n`;
+  c += `  (включая время регистрации)\n`;
   c += `\n`;
-  c += `РЕЗУЛЬТАТ\n`;
+  c += `ОБЩИЙ РЕЗУЛЬТАТ\n`;
   c += `  Правильных ответов: ${score} из ${questions.length}\n`;
   c += `  Процент: ${percent}%\n`;
+  c += `\n`;
+  c += `РЕЗУЛЬТАТЫ ПО УРОВНЯМ\n`;
+  c += `  Базовый (6 заданий):        ${byLevel.base.correct} / ${byLevel.base.total}\n`;
+  c += `  Повышенный (4 задания):     ${byLevel.advanced.correct} / ${byLevel.advanced.total}\n`;
   c += `\n`;
   c += `ДЕТАЛИЗАЦИЯ ОТВЕТОВ\n`;
   c += `----------------------------------------\n`;
   answers.forEach((a, i) => {
-    c += `\nЗадача ${i + 1} [${a.topic}]:\n`;
+    c += `\nЗадание ${i + 1} [${levelName(a.level)} / ${a.topic}]:\n`;
     c += `  ${a.question}\n`;
-    c += `  Формула: ${a.formula}\n`;
+    c += `  Решение: ${a.formula}\n`;
     c += `  Ответ ученика:    ${a.userAnswer}\n`;
     c += `  Правильный ответ: ${a.correctAnswer}\n`;
     c += `  Статус: ${a.correct ? 'ВЕРНО' : 'НЕВЕРНО'}\n`;
@@ -711,17 +864,23 @@ function showResult() {
 
   const fileName = downloadResultFile();
 
+  const byLevel = { base: { total: 0, correct: 0 }, advanced: { total: 0, correct: 0 } };
+  answers.forEach(a => {
+    byLevel[a.level].total++;
+    if (a.correct) byLevel[a.level].correct++;
+  });
+
   const percent = (score / questions.length) * 100;
   let emoji, title, message;
-  if (percent === 100) { emoji = '🏆'; title = 'Превосходно!'; message = 'Все задачи решены верно! Ты отлично владеешь формулами площади, периметра и средней линии.'; }
-  else if (percent >= 80) { emoji = '🎉'; title = 'Отличный результат!'; message = 'Ты хорошо знаешь формулы. Ещё чуть-чуть — и будет идеально!'; }
-  else if (percent >= 60) { emoji = '👍'; title = 'Хороший результат'; message = 'Базовые формулы усвоены. Повтори формулы площади и средней линии.'; }
-  else if (percent >= 40) { emoji = '📚'; title = 'Нужно подтянуть'; message = 'Рекомендуем повторить формулы: S△ = ½ah, S∥ = ah, Sтрап = ½(a+b)h, m = (a+b)/2.'; }
-  else { emoji = '💪'; title = 'Не сдавайся!'; message = 'Перечитай теорию о площадях и средних линиях и попробуй ещё раз.'; }
+  if (percent === 100) { emoji = '🏆'; title = 'Превосходно!'; message = 'Все задания решены верно! Ты отлично владеешь темой «Квадратные уравнения».'; }
+  else if (percent >= 80) { emoji = '🎉'; title = 'Отличный результат!'; message = 'Ты хорошо понимаешь тему. Ещё чуть-чуть — и будет идеально!'; }
+  else if (percent >= 60) { emoji = '👍'; title = 'Хороший результат'; message = 'Базовые навыки усвоены. Повтори задания повышенного уровня.'; }
+  else if (percent >= 40) { emoji = '📚'; title = 'Нужно подтянуть'; message = 'Рекомендуем повторить формулу дискриминанта и теорему Виета.'; }
+  else { emoji = '💪'; title = 'Не сдавайся!'; message = 'Перечитай теорию о квадратных уравнениях и попробуй ещё раз.'; }
 
   let details = answers.map((a, i) => `
     <div class="result-item">
-      <span>Задача ${i + 1} <span style="color:#718096; font-size:12px;">(${a.topic})</span></span>
+      <span>Задание ${i + 1} <span class="q-level ${levelClass(a.level)}" style="margin-left:6px; font-size:11px;">${levelName(a.level)}</span></span>
       <span class="${a.correct ? 'status-ok' : 'status-no'}">${a.correct ? '✓ Верно' : '✗ Неверно'}</span>
     </div>`).join('');
 
@@ -733,10 +892,15 @@ function showResult() {
       <div class="result-message">${message}</div>
       <div class="time-info">
         <div><strong>Ученик:</strong> ${student.lastName} ${student.firstName}</div>
-        <div><strong>Начало работы:</strong> ${formatDateTime(startTime)}</div>
-        <div><strong>Окончание:</strong> ${formatDateTime(endTime)}</div>
-        <div><strong>Время выполнения:</strong> ${formatTime(elapsedSec)}</div>
+        <div><strong>Страница открыта:</strong> ${formatDateTime(startTime)}</div>
+        <div><strong>Работа завершена:</strong> ${formatDateTime(endTime)}</div>
+        <div><strong>Общее время:</strong> ${formatTime(elapsedSec)} <span style="font-size:12px; color:#718096;">(включая регистрацию)</span></div>
         <div><strong>Результат:</strong> ${score} из ${questions.length} (${percent}%)</div>
+        <div style="margin-top:8px; border-top:1px solid #cbd5e0; padding-top:8px;">
+          <strong>По уровням:</strong><br>
+          <span class="q-level level-base">Базовый</span> ${byLevel.base.correct} / ${byLevel.base.total} &nbsp;
+          <span class="q-level level-advanced">Повышенный</span> ${byLevel.advanced.correct} / ${byLevel.advanced.total}
+        </div>
       </div>
       <div class="result-details">${details}</div>
       <div class="success-notice">
@@ -753,11 +917,16 @@ function showResult() {
 
   document.getElementById('downloadAgainBtn').addEventListener('click', downloadResultFile);
   document.getElementById('restartBtn').addEventListener('click', () => {
+    // При повторном прохождении — сбрасываем время начала
+    startTime = new Date();
+    startGlobalTimer();
     showRegistration();
   });
 }
 
 // ============ СТАРТ ============
+// Таймер запускается сразу при загрузке страницы
+startGlobalTimer();
 showRegistration();
 </script>
 </body>
